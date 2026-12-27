@@ -1,6 +1,6 @@
-# Einsatzlage (Arbeitstitel)
+# Einsatzlage Essen (Arbeitstitel)
 
-Leitstellen-Spiel mit zwei Ebenen: Du disponierst Polizei, Feuerwehr und Rettungsdienst über ein ganzes Stadtgebiet und zoomst bei wichtigen Einsätzen in die Szene hinein, um die Kräfte vor Ort selbst zu führen.
+Leitstellen-Spiel in Essen: eine durchgehende Welt mit einer Uhr. Du disponierst Polizei, Feuerwehr und Rettungsdienst, zoomst stufenlos in jeden Einsatz und steuerst die Kräfte selbst oder lässt sie selbst entscheiden. Jeder normale Einsatz kann kippen.
 
 Stand: Konzeptphase, noch kein Code.
 

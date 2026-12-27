@@ -1,48 +1,145 @@
 # Spielaufbau
 
-Arbeitstitel: **Einsatzlage**. Alle Zahlen sind Startwerte zum Ausbalancieren, keine festen Vorgaben.
+Arbeitstitel: **Einsatzlage Essen**. Alle Zahlen sind Startwerte zum Ausbalancieren, keine festen Vorgaben.
 
-## 1. Die Idee in drei Sätzen
+## 1. Die Idee
 
-Du leitest eine gemeinsame Leitstelle für Polizei, Feuerwehr und Rettungsdienst. Du nimmst Notrufe an, stellst die richtigen Fragen, schickst Einheiten los und verdienst Geld für gute und schnelle Arbeit. Wird es ernst, zoomst du in den Einsatzort hinein und führst die Kräfte von oben selbst: Tür öffnen, Räume sichern, Feuer löschen, Patienten retten.
+Du leitest die Notrufe von Polizei, Feuerwehr und Rettungsdienst in Essen. Die Stadt ist **eine durchgehende Welt mit einer Uhr**. Du kannst bei jedem Einsatz stufenlos hineinzoomen und jede einzelne Einsatzkraft selbst steuern. Hast du auf eine Einsatzart keine Lust mehr, setzt du einen Haken und die Einheiten entscheiden selbst. Aber jeder normale Einsatz kann kippen, und dann brauchen sie dich.
 
-## 2. Spielablauf
+**Drei Grundregeln**
 
-**Eine Schicht**
+1. Es gibt keine getrennte Szene und keinen Ladebildschirm. Der Parkrempler passiert wirklich an dieser Straße, auf dieser Karte.
+2. Du musst nie etwas selbst steuern, aber du kannst es immer.
+3. Kein Einsatz ist garantiert langweilig.
 
-1. **Vorbereitung:** Einheiten auf Wachen verteilen, Personal einteilen, Sonderlage lesen, falls eine angekündigt ist.
-2. **Dienst:** Notrufe, Disposition, Szenen. Ungefähr 14 bis 18 Einsätze, davon 2 bis 4 große, die sich zum Hineinzoomen lohnen.
-3. **Abrechnung:** Geld, Erfahrung, Ruf, Auswertung der Fehler.
-4. **Ausbau:** Fahrzeuge kaufen, Fähigkeiten freischalten, Wachen erweitern.
+## 2. Eine Welt, eine Uhr
 
-**Ein Einsatz**
+**Zoom mit dem Mausrad, ohne Umschalten**
 
-```
-Notruf  >  Fragen stellen  >  Stichwort wählen  >  Einheiten schicken  >  Anfahrt
-                                                                            |
-        Abrechnung  <  Transport / Abschluss  <  Szene  <  Lagemeldung vor Ort
-                                                   |
-                              selbst führen  oder  an Einsatzleiter abgeben
-```
-
-## 3. Die zwei Ebenen und der Zoom
-
-| | Leitstelle (rausgezoomt) | Einsatzort (reingezoomt) |
+| Zoom | Was du siehst | Was du typischerweise tust |
 |---|---|---|
-| Ansicht | Ganze Stadt von oben, Straßen, Verkehr, Fahrzeuge mit Blaulicht | Gebäude und Grundstück von oben, Räume, Türen, Personen |
-| Du bist | Disponent | Führungskraft vor Ort |
-| Du steuerst | Fahrzeuge | Einzelne Einsatzkräfte |
-| Tempo | Pause, 1x, 2x, 4x | Pause mit Befehlsplanung, 1x |
+| Weit | Ganz Essen, Einsätze, Fahrzeuge mit Blaulicht | Einheiten schicken, Überblick |
+| Mittel | Straßenzug, Verkehr, einzelne Personen | Absperren, Fahrzeuge aufstellen, evakuieren |
+| Nah | Menschen, Autos, Räume, das Dach blendet aus | Einzelne Kräfte führen, Zugriff, löschen, behandeln |
 
-**Eine gemeinsame Uhr.** Beide Ebenen laufen auf derselben Zeit. Eine echte Sekunde entspricht 10 Sekunden im Spiel. Eine Anfahrt von 5 bis 10 Spielminuten dauert also 30 bis 60 Sekunden, eine Schicht von 8 Stunden bei 1x rund 48 Minuten und mit Vorspulen deutlich weniger. Bestellst du aus der Szene heraus Verstärkung, stimmt die angezeigte Ankunftszeit in beiden Ansichten.
+Alles ist auf jeder Stufe bedienbar. Du kannst also ganz nah dran sein und trotzdem einen Notarzt nachfordern. Neue Notrufe erscheinen am Rand und lassen sich annehmen, ohne die Ansicht zu verlassen.
 
-**Damit du dich konzentrieren kannst:** Solange du in einer Szene bist, kommen weniger neue Notrufe. Ein Kollege nimmt Routineanrufe an und arbeitet sie nach Standard ab. Nur Lebensgefahr wird zu dir durchgestellt, als kleine Meldung am Rand.
+**Die Uhr gilt überall gleich.** Wartet ein Patient auf den Notarzt, vergeht für ihn genau so viel Zeit wie für das Auto, das unterwegs ist. Du stellst das Tempo für die ganze Welt ein:
 
-**Rauszoomen mitten in der Szene:** Geht jederzeit mit einer Taste. Die Kräfte halten ihre Position und führen begonnene Aufgaben zu Ende. Patienten werden weiter schlechter, Feuer breitet sich weiter aus. Du organisierst den Notarzt, das zweite Löschfahrzeug oder das SEK, zoomst zurück und siehst sie wirklich ankommen.
+* **Pause:** in Ruhe planen, Befehle vorbereiten
+* **Einsatztempo:** 1 Sekunde entspricht 10 Sekunden im Spiel, dazu doppelt so schnell
+* **Ruhetempo:** Ist nichts offen, läuft die Zeit von selbst schnell vor, bis das Telefon klingelt
 
-**Schnellruf:** Die häufigsten Nachforderungen (Notarzt, Verstärkung Polizei, weiterer Löschzug) gehen auch direkt aus der Szene. Dann nimmt das Spiel das nächste freie Fahrzeug. Wer rauszoomt, kann besser wählen.
+## 3. Selbst steuern oder Haken setzen
 
-## 4. Notrufe und Dialoge
+**Selbst steuern:** Eine Einheit oder eine einzelne Person anklicken, fertig. Loslassen geht genauso schnell, dann macht sie sinnvoll weiter.
+
+**Der Haken "Einheiten entscheiden selbst"** gibt es dreimal:
+
+* für **diesen Einsatz**
+* für **diese Einheit**
+* für **diese Einsatzart**, zum Beispiel alle Parkrempler ab jetzt
+
+Nach dem zweiten selbst gespielten Einsatz einer Art fragt das Spiel einmal, ob du den Haken setzen willst. Zurücknehmen geht immer.
+
+**Keine Strafe für den Haken:** Im Alltag gibt es dafür gleich viel Geld. Einen Bonus fürs Selbermachen gibt es nur bei Eskalationen. Sonst würde man Parkrempler nur noch des Geldes wegen spielen.
+
+**Rückfragen:** Läuft etwas anders als erwartet, meldet sich die Einheit bei dir, auch wenn der Haken gesetzt ist.
+
+> **Streife 12:** "Leitstelle, der Fahrer vom Golf hat einen offenen Haftbefehl. Er weiß noch nicht, dass wir es wissen. Er wirkt nervös."
+>
+> 1. Sofort festnehmen
+> 2. Hinhalten, zweite Streife schicken
+> 3. Ich übernehme selbst **(Kamera springt hin)**
+> 4. Entscheidet ihr
+
+Eine Rückfrage hat immer 2 bis 4 Antworten und eine Bedenkzeit. Antwortest du nicht, wählt die Einheit den vorsichtigen Weg. Erfahrene Besatzungen fragen seltener und entscheiden besser.
+
+## 4. Ein Einsatz von Anfang bis Ende: Autoschaden beim Ausparken
+
+**Normal, selbst gespielt, ungefähr eine Minute**
+
+1. Streife parkt so, dass die Unfallstelle gesichert ist.
+2. Beide Beteiligten befragen. Die Versionen passen nicht zusammen.
+3. Ausweise prüfen, Schaden ansehen, Fotos machen.
+4. Entscheiden, wer schuld ist. Verwarnung oder Anzeige. Fertig.
+
+**Was daraus werden kann**
+
+| Verlauf | Vorzeichen | Was dann passiert |
+|---|---|---|
+| Normal | keine | Papierkram, 100 € |
+| Haftbefehl | Weicht der Ausweisfrage aus | Festnahme, eventuell zweite Streife |
+| Fahrer hat getrunken | Undeutliche Sprache schon am Telefon | Test, Blutprobe, Auto sicherstellen |
+| Beteiligter bricht zusammen | Klagt über Druck in der Brust | Reanimation, RTW und Notarzt |
+| Flucht | Motor läuft noch, schaut ständig zur Straße | Verfolgung quer durch Essen, Hubschrauber |
+| Verdächtiger Gegenstand im Kofferraum | Will das Auto auf keinen Fall öffnen lassen | Große Lage, siehe unten |
+
+**Wenn es eine Bombe sein könnte**
+
+1. **Rückfrage:** "Kabel und ein Kanister im Kofferraum. Wir gehen auf Abstand."
+2. **Erste Minuten:** Bereich räumen, Straßen sperren, weitere Streifen. Rauszoomen, um die Sperren zu setzen.
+3. **Kräfte holen:** Entschärfer, Feuerwehr und RTW in sicherer Entfernung bereitstellen.
+4. **Räumung:** Wohnhäuser leeren. Jemand kann nicht laufen, ein Kind fehlt.
+5. **Täter:** Der Fahrer steht noch da oder ist weg. Befragen oder fahnden.
+6. **Auflösung:** echt, Attrappe oder harmloses Werkzeug. Das weißt du vorher nicht.
+
+Die restliche Stadt läuft dabei weiter. Genau das ist der Reiz.
+
+## 5. Wendungen: Wie viel ist gut, wie viel zu viel
+
+**Was die Recherche zeigt**
+
+* **Zu wenig:** Der häufigste Vorwurf an *112 Operator* ist Wiederholung. Rezensionen nennen immer gleiche Notrufe und fehlende Abwechslung ([Thumb Culture](https://www.thumbculture.co.uk/112-operator-playstation-4-review), [Steam](https://steamcommunity.com/app/793460/negativereviews/?browsefilter=toprated)).
+* **Zu viel:** In späteren Missionen kritisieren Spieler, dass man nur noch zwischen Pause und Vorspulen wechselt, um nicht unterzugehen, dazu zu viel Kleinsteuerung ([Metacritic](https://www.metacritic.com/game/112-operator/), [Steam](https://steamcommunity.com/app/793460/negativereviews/?browsefilter=toprated)).
+* **Bewährtes Muster:** *Left 4 Dead* steuert Spannung in Wellen aus Aufbau, Höhepunkt und Erholung und passt sich dem Spieler an ([TechRaptor](https://techraptor.net/content/10-years-of-left-4-dead), [Valve](https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf)).
+
+Die Quellen sind über Suchauszüge ausgewertet, nicht im Volltext gelesen. Sie liefern die Richtung. Die genauen Zahlen unten sind meine Ableitung und müssen im Spiel getestet werden.
+
+**Mischung pro Schicht**
+
+| Schicht | Einsätze | Normal | Kleine Abweichung | Eskalation | Große Lage |
+|---|---|---|---|---|---|
+| Ruhig | 18 | 13 | 4 | 1 | 0 |
+| Normal | 24 | 15 | 6 | 3 | 0 |
+| Heftig | 30 | 17 | 8 | 4 | 1 |
+
+* **Kleine Abweichung:** Eine Rückfrage, eine Entscheidung, weiter geht es. Beispiel Haftbefehl.
+* **Eskalation:** Lohnt sich zum Hineinzoomen, braucht weitere Kräfte. Beispiel Flucht oder Messer.
+* **Große Lage:** Prägt den Rest der Schicht. Beispiel Bombe.
+
+**Der Regisseur** im Hintergrund hält sich an feste Regeln:
+
+* Höchstens eine Eskalation gleichzeitig. Danach mindestens zwei ruhige Einsätze.
+* Höchstens fünf offene Einsätze, die eine Entscheidung brauchen. Weitere Anrufe kommen später.
+* Dieselbe Wendung frühestens nach drei Schichten wieder, eine Bombe frühestens nach zehn.
+* Nie zweimal hintereinander dieselbe Einsatzart.
+* Zwei Schichten ohne Eskalation erhöhen die Chance in der nächsten.
+* **Jede Wendung hat ein Vorzeichen.** Wer aufpasst, ist vorbereitet. Reines Pech gibt es nicht.
+* Manche Vorzeichen sind harmlos. Nicht jeder Nervöse ist ein Täter.
+
+**Wendungen für die wichtigsten Einsätze**
+
+| Einsatz | Kleine Abweichung | Eskalation |
+|---|---|---|
+| Autoschaden | Haftbefehl, Alkohol | Flucht, Kollaps, Bombenverdacht |
+| Ruhestörung | Party mit Minderjährigen | Häusliche Gewalt, Messer |
+| Ladendiebstahl | Täter ist ein Kind | Bande kommt zurück, Waffe |
+| Einbruchmeldung | Bewohner hat Schlüssel vergessen | Täter noch im Haus, Geisel |
+| Verkehrskontrolle | Drogenfund | Verfolgung, Entführungsopfer im Auto |
+| Hilflose Person | Kennt die eigene Adresse nicht | Kohlenmonoxid, Retter selbst in Gefahr |
+| Sturz zu Hause | Wohnung verwahrlost | Kein Unfall, Täter in der Nähe |
+| Brustschmerz | Patient will nicht mit | Herzstillstand im Treppenhaus |
+| Türöffnung | Nur ein Hund zu Hause | Gasgeruch, Explosionsgefahr |
+| Mülltonnenbrand | Jugendliche zündeln | Feuer greift auf Haus über, Serie von Brandstiftung |
+| Küchenbrand | Schon gelöscht, Bewohner hat Rauch eingeatmet | Kind vermisst, Durchzündung |
+| Brandmeldeanlage | Fehlalarm, Kunde wird frech | Echter Brand im Lager mit Chemikalien |
+| Ölspur | Führt zum Verursacher | Lkw verliert Gefahrgut |
+| Flächenbrand am See | Grillparty | Wind dreht, Waldbrand |
+
+**Ketten:** Einzelne Wendungen hängen über mehrere Schichten zusammen. Der entkommene Fahrer taucht zwei Schichten später bei einem Überfall wieder auf.
+
+## 6. Notrufe und Dialoge
 
 Nur Text, keine Stimmen. Texte erscheinen Wort für Wort, mit Hintergrundgeräuschen als Hinweis in Klammern.
 
@@ -76,7 +173,7 @@ Nur Text, keine Stimmen. Texte erscheinen Wort für Wort, mit Hintergrundgeräus
 
 **Technik dahinter:** Notrufe bestehen aus Bausteinen (Lage, Anrufertyp, Ort, Hinweise). So entstehen viele Varianten, und der gleiche erste Satz kann eine andere Wahrheit haben. Dazu kommen einzelne fest geschriebene Notrufe mit eigener Geschichte.
 
-## 5. Einheiten und Fahrzeuge
+## 7. Einheiten und Fahrzeuge
 
 | Polizei | Feuerwehr | Rettungsdienst |
 |---|---|---|
@@ -94,98 +191,82 @@ Nur Text, keine Stimmen. Texte erscheinen Wort für Wort, mit Hintergrundgeräus
 
 **Statusanzeige wie im echten Funk:** 1 frei über Funk, 2 auf Wache, 3 auf Anfahrt, 4 am Einsatzort, 5 Sprechwunsch, 6 nicht bereit, 7 Patient an Bord, 8 am Krankenhaus.
 
-## 6. Am Einsatzort
+## 8. Vor Ort
 
-**Steuerung:** Kräfte anklicken oder Rahmen ziehen, Weg zeichnen, Aktion am Ziel wählen. In der Pause planst du mehrere Schritte und lässt sie gemeinsam auf Kommando starten, zum Beispiel zwei Türen gleichzeitig.
+**Steuerung:** Kräfte anklicken oder Rahmen ziehen, Weg zeichnen, Aktion am Ziel wählen. In der Pause planst du mehrere Schritte und startest sie gemeinsam, zum Beispiel zwei Türen gleichzeitig.
 
-**Gemeinsame Regeln:** Du siehst nur, was deine Kräfte sehen. Türen, Fenster und Wände blockieren Sicht. Geräusche werden als Kreise angezeigt. Rauch nimmt allen die Sicht.
+**Gemeinsame Regeln:** Du siehst nur, was deine Kräfte sehen. Türen, Fenster, Wände und Rauch blockieren Sicht. Geräusche erscheinen als Kreise.
 
-### Polizei: Zugriff
+**Polizei**
 
-* **Tür:** leise öffnen, klopfen und ansprechen, eintreten, Ramme, Sprengöffnung (nur SEK).
-* **Vorher erkunden:** Fenster, Kamera unter der Tür, Hund, Nachbarn befragen.
-* **Im Raum:** Sektoren zuweisen, Deckung, Blendgranate, Schild.
-* **Personen reagieren:** aufgeben, fliehen, verstecken, Geisel nehmen, angreifen. Das hängt von Stress, Überzahl und Ansprache ab.
-* **Gewalt ist das letzte Mittel.** Festnahmen bringen am meisten, verletzte Unbeteiligte kosten viel Geld und Ruf.
+* **Alltag:** ansprechen, befragen, Ausweis prüfen, durchsuchen, absperren, Verkehr regeln, festnehmen.
+* **Zugriff:** Tür leise öffnen, ansprechen, Ramme, Sprengöffnung (nur SEK). Vorher durch Fenster, mit Kamera oder Hund erkunden. Sektoren zuweisen, Schild, Blendgranate.
+* **Personen reagieren:** aufgeben, fliehen, verstecken, Geisel nehmen, angreifen.
+* **Gewalt ist das letzte Mittel.** Festnahmen bringen am meisten, verletzte Unbeteiligte kosten Geld und Ruf.
 
-### Feuerwehr: Brand und Technik
+**Feuerwehr**
 
-* **Feuer lebt:** Es breitet sich je nach Material, Luft und Zeit aus. Wer eine heiße Tür ohne Prüfung öffnet, riskiert eine Durchzündung. Das ist das Gegenstück zum Zugriff.
+* **Feuer lebt:** Es wächst je nach Material, Luft und Zeit. Eine heiße Tür ohne Prüfung zu öffnen kann eine Durchzündung auslösen.
 * **Trupps** gehen zu zweit vor, mit begrenzter Atemluft und Schlauchlänge.
-* **Aufgaben:** Personen suchen, löschen, lüften, Drehleiter anlegen, Nachbarhaus schützen, Unfallopfer aus dem Auto schneiden.
+* **Aufgaben:** suchen, löschen, lüften, Drehleiter anlegen, Nachbarhaus schützen, Unfallopfer befreien.
 
-### Rettungsdienst: Patienten
+**Rettungsdienst**
 
 * **Patienten** haben Atmung, Kreislauf, Bewusstsein und Blutverlust, die sich laufend ändern.
-* **Aufgaben:** untersuchen, behandeln, Notarzt nachfordern, transportfähig machen, Klinik wählen (nah oder spezialisiert).
-* **Bei vielen Verletzten:** erst sichten (rot, gelb, grün), dann behandeln.
-* Der Rettungsdienst darf erst in Bereiche, die Polizei oder Feuerwehr gesichert haben.
+* **Aufgaben:** untersuchen, behandeln, Notarzt holen, transportfähig machen, Klinik wählen (nah oder spezialisiert).
+* **Viele Verletzte:** erst sichten (rot, gelb, grün), dann behandeln.
+* Gefährliche Bereiche müssen erst gesichert werden.
 
-## 7. Einsatzleiter-Modus
+## 9. Schichten
 
-Bei jedem Einsatz entscheidest du, wie viel du selbst machst.
+Das Spiel läuft in Schichten von **48 Stunden** Spielzeit. Weil ruhige Phasen schnell vorlaufen, dauert eine Schicht am Bildschirm grob 40 Minuten: etwa 6 Stunden Einsatzgeschehen im Einsatztempo (36 Minuten) und 42 ruhige Stunden im Ruhetempo (4 Minuten). Speichern geht jederzeit.
 
-| Modus | Was passiert | Qualität höchstens |
-|---|---|---|
-| **Automatisch** | Kleinkram läuft ohne dich, nur Ergebnis | 100 % |
-| **Einsatzleiter mit Vorgabe** | Du gibst eine Linie vor: vorsichtig, zügig oder Personen zuerst. Bei Problemen meldet er sich und du kannst einsteigen | 100 % |
-| **Selbst führen** | Du steuerst alles in der Szene | 125 % |
+```
+Planung  >  48 h Dienst  >  Auswertung  >  Kaufen und Fähigkeiten  >  nächste Schicht
+```
 
-Das Ergebnis eines Einsatzleiters hängt ab von passenden Einheiten, Erfahrung, Fähigkeiten und der Schwierigkeit. Du kannst mitten in der Szene übernehmen oder abgeben. Für jede Einsatzart lässt sich eine feste Regel setzen, etwa "Verkehrsunfall ohne Verletzte immer automatisch".
+1. **Planung:** Einheiten auf Wachen verteilen, Haken für Einsatzarten prüfen, Hinweise lesen ("Am zweiten Tag Demo am Hauptbahnhof").
+2. **Dienst:** Tag, Nacht, Berufsverkehr und Wochenende verändern, was passiert. Freitagnacht ist anders als Dienstagmorgen. Ob es ruhig oder heftig wird, weißt du vorher nicht.
+3. **Auswertung:** Jeder Einsatz mit Anfahrtszeit, Ergebnis und Geld. Dazu die Wahrheit hinter dem Notruf: Welche Hinweise waren falsch, welches Vorzeichen hast du übersehen, was wäre besser gewesen.
+4. **Kaufen und Fähigkeiten:** Fahrzeuge, Ausbau, Wachen, Personal, Punkte verteilen. Nur hier, damit du im Dienst nicht in Menüs steckst.
 
-## 8. Einsätze
-
-| Alltag | Groß | Besondere Lagen |
-|---|---|---|
-| Ruhestörung, Schlägerei | Hausbrand mit Vermissten | Staatsbesuch |
-| Einbruch, Ladendiebstahl | Bewaffneter Überfall | Demonstration |
-| Verkehrsunfall | Geiselnahme | Jahrmarkt |
-| Sturz, Herzinfarkt, Schlaganfall | Massenunfall Autobahn | Terrorlage |
-| Mülltonnenbrand, Küchenbrand | Waldbrand | Unwetter |
-| Hilflose Person, Türöffnung | Gefahrgutunfall | Stromausfall |
-
-Dazu kommen Fehlalarme, Scherzanrufe und Notrufe, die harmlos klingen und es nicht sind.
-
-### Besondere Lagen im Detail
-
-Sie dauern eine ganze Schicht, laufen in Phasen ab und binden Kräfte, während der Alltag weitergeht.
-
-* **Staatsbesuch:** Route sichern, Kreuzungen sperren, Kolonne begleiten. Hinweise auf Störer richtig einschätzen. Sperrungen verlängern alle anderen Anfahrten.
-* **Demonstration:** Die Stimmung steigt oder fällt durch dein Verhalten. Zu viel Präsenz provoziert, zu wenig lässt es kippen. Ziel ist ein friedlicher Verlauf, nicht möglichst viele Festnahmen.
-* **Jahrmarkt:** Viele kleine Einsätze auf engem Raum, volle Rettungswege, verlorene Kinder. Möglich ist ein Unfall an einem Fahrgeschäft mit vielen Verletzten.
-* **Terrorlage:** Widersprüchliche Anrufe, mehrere gemeldete Orte, nicht alle stimmen. SEK, Entschärfer und viele Rettungskräfte müssen zusammenarbeiten. Zweiter Ort möglich, also nie alles auf einmal schicken.
-* **Waldbrand:** Spielt direkt auf der großen Karte. Der Wind treibt die Front, du legst Schneisen an, organisierst Wasser im Pendelverkehr, räumst Dörfer und zoomst in einzelne Abschnitte.
-
-## 9. Geld, Ruf und Erfahrung
-
-**Verdienst pro Einsatz**
+## 10. Geld, Ruf und Erfahrung
 
 ```
 Verdienst = Grundbetrag x Qualität x Tempo, minus Einsatzkosten
 ```
 
-* **Qualität (0 bis 1,25):** Personen gerettet, passende Einheiten, Schaden, Verletzte im Team, Festnahme.
+* **Qualität (0 bis 1,25):** Menschen gerettet, passende Einheiten, Schaden, Festnahme. Werte über 1 gibt es nur bei Eskalationen und großen Lagen.
 * **Tempo (0,5 bis 1,2):** Ankunft im Vergleich zur Zielzeit.
 * **Einsatzkosten:** Material, Schäden, unnötig geschickte Sondereinheiten.
+* **Eskaliert ein Einsatz, steigt der Grundbetrag** auf den der neuen Lage.
 
-**Rechenbeispiel Hausbrand:** 1.200 € x 1,1 x 1,2 = 1.584 €, minus 180 € Material = **1.404 €**
+**Beispiel Hausbrand mit Vermissten:** 1.200 € x 1,1 x 1,2 = 1.584 €, minus 180 € Material = **1.404 €**
+
+**Beispiel normale Schicht**
+
+| Posten | Betrag |
+|---|---|
+| 15 normale Einsätze, im Schnitt 200 € | 3.000 € |
+| 6 kleine Abweichungen, im Schnitt 350 € | 2.100 € |
+| 3 Eskalationen, im Schnitt 1.500 € | 4.500 € |
+| Gehälter, Sprit, Wartung | minus 4.600 € |
+| **Übrig** | **5.000 €** |
 
 | Einsatz | Grundbetrag | | Anschaffung | Preis |
 |---|---|---|---|---|
-| Ruhestörung | 200 € | | Streifenwagen | 6.000 € |
-| Verkehrsunfall | 500 € | | RTW | 12.000 € |
-| Herzinfarkt | 700 € | | NEF | 10.000 € |
-| Hausbrand | 1.200 € | | HLF | 25.000 € |
+| Autoschaden | 100 € | | Streifenwagen | 6.000 € |
+| Ruhestörung | 150 € | | Notarztfahrzeug | 10.000 € |
+| Herzinfarkt | 700 € | | Rettungswagen | 12.000 € |
+| Hausbrand | 1.200 € | | Löschfahrzeug | 25.000 € |
 | Überfall, Geiselnahme | 2.500 € | | Drehleiter | 35.000 € |
-| Besondere Lage | 6.000 bis 10.000 € | | SEK-Standort | 60.000 € |
+| Große Lage | 6.000 bis 10.000 € | | SEK-Standort | 60.000 € |
 
-Zielwert: Eine ordentliche Schicht bringt nach laufenden Kosten rund 5.000 €. Ein Streifenwagen ist also nach ein bis zwei Schichten drin, ein RTW nach zwei bis drei.
+**Ruf:** Hoher Ruf bringt mehr Budget und schaltet besondere Lagen frei. Sinkt er zu tief, droht die Entlassung.
 
-**Ruf:** Steigt und fällt je nach Ergebnis. Hoher Ruf bringt mehr Budget und schaltet besondere Lagen frei. Sinkt er zu tief, droht die Entlassung.
+**Erfahrung:** Geht an die beteiligten Besatzungen und bringt Punkte für den Baum ihrer Organisation.
 
-**Erfahrung:** Geht an die Organisation, die im Einsatz war, und bringt Punkte für deren Fähigkeitenbaum.
-
-## 10. Fähigkeitenbäume
+## 11. Fähigkeitenbäume
 
 Vier Bäume mit je drei Zweigen und vier Stufen, zusammen 48 Fähigkeiten.
 
@@ -201,81 +282,73 @@ Vier Bäume mit je drei Zweigen und vier Stufen, zusammen 48 Fähigkeiten.
 | | Transport | Schneller Abtransport | Klinikvoranmeldung | Schnelle Übergabe | Rettungshubschrauber |
 | | Großlage | Schnelle Sichtung | Behandlungsplatz | Leitender Notarzt | Großraum-RTW |
 | **Leitstelle** | Gespräch | Anrufer beruhigen | Widersprüche markieren | Standortortung | Zweite Leitung |
-| | Disposition | Bessere Fahrzeugvorschläge | Eigene Alarmpläne | Grüne Welle | Zwei Lagen parallel |
-| | Führung | Bessere Einsatzleiter | Genauere Vorgaben | Erfahrener Kollege am Telefon | Krisenstab |
+| | Disposition | Bessere Fahrzeugvorschläge | Eigene Alarmpläne | Grüne Welle | Überörtliche Hilfe |
+| | Führung | Klarere Rückfragen | Mehr Bedenkzeit | Weniger unnötige Rückfragen | Krisenstab |
 
 Fahrzeuge haben zusätzlich eigene Ausbaustufen, zum Beispiel stärkerer Motor, mehr Wasser oder bessere Trage.
 
-## 11. Die zwei Karten
+## 12. Essen als Spielwelt
 
-| | **Altenbrück** (Stadt) | **Forstau** (Umland) |
+Straßen, Gebäude, Wald und Wasser kommen aus echten Kartendaten von OpenStreetMap. Gestartet wird mit zwei Gebieten.
+
+| | **Essen Mitte und Nord** | **Essen Süd** |
 |---|---|---|
-| Aufbau | Altstadt, Wohnblöcke, Bahnhof, Industrie, Fluss mit zwei Brücken | Dörfer, großer Wald, See, Autobahn, Sägewerk, Campingplatz |
-| Besonderheit | Viele Einsätze, Verkehr, Brücken als Engstellen | Lange Wege, wenige Einheiten, Hubschrauber wichtig |
-| Typisch | Überfall, Wohnungsbrand, Demo, Staatsbesuch, Jahrmarkt | Waldbrand, Massenunfall, Vermisstensuche, Wasserrettung |
+| Orte | Innenstadt, Hauptbahnhof, Limbecker Platz, Altendorf, Altenessen, Zollverein | Rüttenscheid, Messe, Stadtwald, Werden, Kettwig, Baldeneysee |
+| Charakter | Dicht, viel Verkehr, Industrie, viele Einsätze | Mehr Wald und Wasser, längere Wege, Hubschrauber wichtig |
+| Typisch | Überfall, Wohnungsbrand, Demo, Gefahrgut | Waldbrand, Wasserrettung, Messe, Staatsbesuch, Unfall auf der A52 |
 
-Beide Orte sind erfunden. Pro Karte ein echtes Straßennetz mit Kurven, Kreuzungen, Einbahnstraßen, Ampeln und Verkehr, der dem Blaulicht Platz macht.
+* **Jedes Haus kann Einsatzort sein.** Der Umriss ist echt, die Räume im Inneren erzeugt das Spiel passend dazu.
+* **Kliniken** liegen an echten Standorten, zum Beispiel die Uniklinik oder die Häuser in Rüttenscheid, Steele und Huttrop.
+* **Wachen:** Lage nach echten Standorten. Du beginnst mit wenigen und schaltest weitere frei. Die gefundenen Quellen nennen unterschiedliche Anzahlen, das wird beim Einbau geprüft.
+* **Erfunden bleiben** Personen, Firmen, Hausnummern und alle Ereignisse. Für Terrorlagen werden erfundene Gebäude genutzt.
+* **Lizenz:** OpenStreetMap verlangt einen sichtbaren Hinweis auf die Quelle. Der kommt in Karte und Startbildschirm.
 
-**Szenen:** Gebäude entstehen aus vorbereiteten Grundrissen (Wohnung, Einfamilienhaus, Laden, Bank, Lagerhalle, Straße, Festplatz) mit wechselnder Einrichtung und Position der Personen. Ziel zum Start sind 10 Grundrisse.
+**Realität als Maßstab:** Der Jahresbericht 2024 der [Feuerwehr Essen](https://akademie.feuerwehr.essen.de/Jahresbericht_Feuerwehr_Essen_2024.pdf) nennt laut Suchauszug rund 45.000 Einsätze mit Rettungswagen im Jahr. Das wären etwa 250 in 48 Stunden, allein beim Rettungsdienst. Im Spiel bekommst du nur die 18 bis 30 interessantesten, der Rest fährt als Leben im Hintergrund.
 
-## 12. Aussehen
+## 13. Besondere Lagen
 
-* Klarer, flacher Stil von oben mit Schatten, Dächern, Bäumen und Wasser.
-* Tag und Nacht, Regen, beleuchtete Fenster, Scheinwerfer, Blaulicht auf Straßen und Wänden.
-* Beim Reinzoomen fährt die Kamera auf das Gebäude zu und das Dach blendet aus.
-* Fahrzeuge sind erkennbar gezeichnet und fahren sichtbar auf den Straßen, keine Punkte auf einem Raster.
-* Keine Sprachausgabe. Sparsame Geräusche: Funk, Sirene, Telefon, Feuer.
+Angekündigt oder überraschend, in Phasen, während der Alltag weitergeht.
 
-## 13. Technik
+* **Staatsbesuch:** Route sichern, Kreuzungen sperren, Kolonne begleiten. Sperrungen verlängern alle anderen Anfahrten.
+* **Demonstration:** Die Stimmung reagiert auf dich. Zu viel Präsenz provoziert, zu wenig lässt es kippen. Ziel ist ein friedlicher Verlauf.
+* **Jahrmarkt:** Viele kleine Einsätze auf engem Raum, volle Rettungswege, verlorene Kinder, möglicher Unfall am Fahrgeschäft.
+* **Terrorlage:** Widersprüchliche Anrufe, mehrere gemeldete Orte, nicht alle stimmen. Nie alles auf einmal schicken.
+* **Waldbrand:** Der Wind treibt die Front durch den Stadtwald. Schneisen, Pendelverkehr mit Wasser vom See, Räumung.
+* **Unwetter und Stromausfall:** Viele kleine Einsätze gleichzeitig, Prioritäten setzen.
 
-**Empfehlung:** TypeScript mit PixiJS (2D über die Grafikkarte), am Ende als kleine Mac-App mit Tauri verpackt.
+## 14. Aussehen und Technik
 
-* Während der Entwicklung läuft das Spiel einfach im Browser, ohne Installation.
-* Jeder Zwischenstand kann automatisch gestartet und per Screenshot geprüft werden.
-* Die App nutzt die Browser-Technik, die macOS schon mitbringt, und bleibt dadurch klein.
+* Klarer Stil von oben mit Schatten, Dächern, Bäumen und Wasser. Tag, Nacht, Regen, Blaulicht auf Straßen und Wänden.
+* Fahrzeuge fahren sichtbar auf echten Straßen. Keine Sprachausgabe, nur Funk, Sirene, Telefon und Feuer.
 
-**Leistungsziele auf einem MacBook Air M1** (werden im ersten Prototyp gemessen):
+**Empfehlung:** TypeScript mit PixiJS (2D über die Grafikkarte). In der Entwicklung im Browser spielbar, am Ende mit Tauri als kleine Mac-App verpackt.
 
-* 60 Bilder pro Sekunde, wahlweise 30 zum Akku sparen
-* unter 500 MB Arbeitsspeicher
-* bei Pause oder im Hintergrund fast keine Last
+**So bleibt es sparsam trotz ganzer Stadt**
 
-**Wie das erreicht wird:** Die Simulation rechnet 10 Mal pro Sekunde, die Grafik glättet dazwischen. Die feste Karte wird einmal gezeichnet und wiederverwendet. Nur die geöffnete Szene wird voll berechnet, alle anderen laufen vereinfacht über den Einsatzleiter.
+* Die Karte ist in Kacheln geteilt, geladen wird nur der sichtbare Teil in passender Genauigkeit.
+* Innenräume entstehen erst, wenn dort ein Einsatz läuft.
+* Alle Einsätze folgen denselben Regeln und derselben Uhr. Was du gerade nicht siehst, wird nur gröber berechnet.
+* Die Simulation rechnet 10 Mal pro Sekunde, die Grafik glättet dazwischen.
 
-**Aufteilung im Code**
+**Ziele auf einem MacBook Air M1** (werden im ersten Prototyp gemessen): 60 Bilder pro Sekunde, wahlweise 30 zum Akku sparen, unter 500 MB Speicher, bei Pause fast keine Last.
 
-```
-src/
-  sim/       Uhr, Straßennetz, Fahrzeuge, Einsätze, Geld (ohne Grafik, gut testbar)
-  szene/     Räume, Sicht, Feuer, Rauch, Personen, Patienten
-  dialog/    Notrufe, Hinweise, Anrufertypen
-  ansicht/   Karte, Szene, Zoom, Licht
-  ui/        Leitstellenpult, Funk, Abrechnung, Fähigkeiten
-  daten/     Karten, Fahrzeuge, Einsätze, Texte als Dateien
-```
-
-Spielstände werden lokal gespeichert, automatisch und jederzeit auch in der Schicht.
-
-## 14. Bauplan
+## 15. Bauplan
 
 | Etappe | Inhalt | Fertig, wenn |
 |---|---|---|
-| **1. Stadt lebt** | Altenbrück, Straßennetz, Verkehr, Einheiten schicken | Man sieht gern zu, wie ein RTW mit Blaulicht durch die Stadt fährt |
-| **2. Notruf** | Dialoge mit falschen Hinweisen, 5 Einsatzarten, Geld | Eine Schicht macht auch ohne Szenen Spaß |
-| **3. Szene** | Hausbrand und häusliche Gewalt, selbst geführt | Reinzoomen, Verstärkung holen, zurück und lösen klappt |
-| **4. Einsatzleiter** | Automatik, Vorgaben, Übernehmen | Man entscheidet selbst, was man spielt |
-| **5. Ausbau** | Kaufen, Fähigkeitenbäume, Ruf, Speichern | Man will noch eine Schicht spielen |
-| **6. Forstau** | Zweite Karte, Waldbrand, Hubschrauber | Das Umland spielt sich spürbar anders |
-| **7. Besondere Lagen** | Jahrmarkt, Demo, Staatsbesuch, Terrorlage, Sondereinheiten | Jede Lage verlangt eine andere Taktik |
-| **8. Mac-App** | Verpacken, Feinschliff, Balance, Einführung | Doppelklick und los |
+| **1. Essen lebt** | Innenstadt aus echten Daten, stufenloser Zoom, Verkehr, Einheiten schicken | Man zoomt ruckelfrei von der Stadt bis zum einzelnen Polizisten |
+| **2. Der Parkrempler** | Ein Einsatz komplett: Notruf, selbst steuern, Haken, Rückfragen, alle Wendungen außer Bombe | Auch beim fünften Mal ist man neugierig, was passiert |
+| **3. Eine Schicht** | 8 Einsatzarten, Regisseur, 48 Stunden, Auswertung, Geld | Man will noch eine Schicht spielen |
+| **4. Feuer und Zugriff** | Innenräume, Hausbrand, häusliche Gewalt, Patienten | Eine Eskalation fühlt sich spannend und fair an |
+| **5. Ausbau** | Kaufphase, Fähigkeitenbäume, Personal, Ruf | Entscheidungen zwischen den Schichten sind spürbar |
+| **6. Große Lagen** | Bombe, Entschärfer, SEK, Räumung, Demo | Stadtweite Koordination klappt auf einer Karte |
+| **7. Essen Süd** | Zweites Gebiet, Waldbrand, Wasserrettung, Hubschrauber | Der Süden spielt sich spürbar anders |
+| **8. Mac-App** | Restliche Lagen, Einführung, Balance, Verpacken | Doppelklick und los |
 
-**Größtes Risiko** ist der Wechsel zwischen Stadt und Szene. Deshalb kommt er in Etappe 3 mit nur zwei Einsatzarten, bevor viel Inhalt entsteht.
+**Größte Risiken:** ruckelfreier Zoom über eine echte Stadt (Etappe 1) und Wendungen, die nicht nerven (Etappe 2). Deshalb kommen beide zuerst.
 
-## 15. Getroffene Annahmen
+## 16. Getroffene Annahmen
 
-Leicht zu ändern, solange noch kein Code steht:
-
-* Die Zeit läuft in der Stadt weiter, während du in der Szene bist, nur mit weniger neuen Notrufen.
 * 110 und 112 laufen in einer gemeinsamen Leitstelle zusammen. In der Realität ist das meist getrennt.
-* Deutsche Fahrzeuge und Begriffe, erfundene Orte.
 * Einzelspieler, offline, Bedienung mit Maus oder Trackpad und Tastatur.
+* Beide Gebiete liegen in Essen und können später zu einer Karte zusammenwachsen.
