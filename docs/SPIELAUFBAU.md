@@ -2,6 +2,20 @@
 
 Arbeitstitel: **Einsatzlage Essen**. Alle Zahlen sind Startwerte zum Ausbalancieren, keine festen Vorgaben.
 
+## Was der Prototyp schon kann
+
+| Bereich | Drin | Fehlt noch |
+|---|---|---|
+| Stadt | Ganz Essen mit echten Straßen, Fahrzeiten, Wachen, Kliniken | Tag und Nacht, Verkehr, Wetter |
+| Einsätze | 6 Arten mit zusammen 24 Verläufen | Alle weiteren Arten aus Abschnitt 5, Ketten über Schichten |
+| Notrufe | 5 Fragen zur Wahl, 3 davon möglich, teils falsche Antworten | Bausteine für mehr Abwechslung, Anleitung am Telefon |
+| Vor Ort | Kräfte steuern, Nebel, Türen, Feuer, Rauch, Patienten, SEK mit Präzisionsschütze | Mehr Grundrisse, Geräusche als Kreise |
+| Haken | Für Einsatz, Einheit und Einsatzart, dazu Rückfragen | Erfahrung der Besatzungen |
+| Schicht | 48 Stunden, Auswertung, Geld, Ruf, 5 Fahrzeugarten, 9 Fähigkeiten | Planung, volle Fähigkeitenbäume, Speichern mitten in der Schicht |
+| Große Lagen | | Bombe, Demo, Staatsbesuch, Jahrmarkt, Terror, Waldbrand |
+
+Der Prototyp hat 12 Einsätze in der ersten Schicht, danach 10, 14 oder 18. Das ist weniger als in Abschnitt 5 geplant, bis es mehr Einsatzarten gibt.
+
 ## 1. Die Idee
 
 Du leitest die Notrufe von Polizei, Feuerwehr und Rettungsdienst in Essen. Es gibt **zwei Ebenen mit zwei Uhren**: die Stadt und den Einsatz. Du kannst in jeden Einsatz hineinzoomen und jede einzelne Einsatzkraft selbst steuern. Solange du im Einsatz bist, kriecht die Welt drum herum nur noch oder steht ganz still. Hast du auf eine Einsatzart keine Lust mehr, setzt du einen Haken und die Einheiten entscheiden selbst. Aber jeder normale Einsatz kann kippen, und dann brauchen sie dich.
@@ -16,7 +30,7 @@ Du leitest die Notrufe von Polizei, Feuerwehr und Rettungsdienst in Essen. Es gi
 
 | | **Stadt** | **Einsatz** |
 |---|---|---|
-| Was du siehst | Ganz Essen, Einsätze, Fahrzeuge mit Blaulicht | Menschen, Autos, Räume, das Dach blendet aus |
+| Was du siehst | Flache Karte von ganz Essen mit Linien und Symbolen, keine Häuser | Menschen, Autos und Räume von oben |
 | Was du tust | Notrufe annehmen, Einheiten schicken | Einzelne Kräfte führen, befragen, Zugriff, löschen, behandeln |
 | Uhr | Stadtuhr | Einsatzuhr |
 
@@ -203,12 +217,13 @@ Nur Text, keine Stimmen. Texte erscheinen Wort für Wort, mit Hintergrundgeräus
 
 **Steuerung:** Kräfte anklicken oder Rahmen ziehen, Weg zeichnen, Aktion am Ziel wählen. In der Pause planst du mehrere Schritte und startest sie gemeinsam, zum Beispiel zwei Türen gleichzeitig.
 
-**Gemeinsame Regeln:** Du siehst nur, was deine Kräfte sehen. Türen, Fenster, Wände und Rauch blockieren Sicht. Geräusche erscheinen als Kreise.
+**Gemeinsame Regeln:** Du siehst nur, was deine Kräfte sehen. Türen, Fenster, Wände und Rauch blockieren Sicht. Der Rest liegt im Nebel. Räume, die niemand betreten hat, tragen ein Fragezeichen. Geräusche erscheinen als Kreise.
 
 **Polizei**
 
 * **Alltag:** ansprechen, befragen, Ausweis prüfen, durchsuchen, absperren, Verkehr regeln, festnehmen.
 * **Zugriff:** Tür leise öffnen, ansprechen, Ramme, Sprengöffnung (nur SEK). Vorher durch Fenster, mit Kamera oder Hund erkunden. Sektoren zuweisen, Schild, Blendgranate.
+* **Präzisionsschütze (SEK):** Sucht einen Platz mit Blick durch ein Fenster, geht in Stellung und meldet, was er sieht. Er schießt nur, wenn du freigibst. Ein Schuss beendet die Lage, kostet aber Qualität.
 * **Personen reagieren:** aufgeben, fliehen, verstecken, Geisel nehmen, angreifen.
 * **Gewalt ist das letzte Mittel.** Festnahmen bringen am meisten, verletzte Unbeteiligte kosten Geld und Ruf.
 
@@ -297,15 +312,15 @@ Fahrzeuge haben zusätzlich eigene Ausbaustufen, zum Beispiel stärkerer Motor, 
 
 ## 12. Essen als Spielwelt
 
-Straßen, Gebäude, Wald und Wasser kommen aus echten Kartendaten von OpenStreetMap. Gestartet wird mit zwei Gebieten.
+Straßen, Stadtteile, Wald und Wasser kommen aus echten Kartendaten von OpenStreetMap. Im Prototyp ist ganz Essen eine einzige Karte. Die beiden Hälften unterscheiden sich im Charakter. Eine zweite Karte kann eine andere Stadt werden.
 
-| | **Essen Mitte und Nord** | **Essen Süd** |
+| | **Mitte und Nord** | **Süd** |
 |---|---|---|
 | Orte | Innenstadt, Hauptbahnhof, Limbecker Platz, Altendorf, Altenessen, Zollverein | Rüttenscheid, Messe, Stadtwald, Werden, Kettwig, Baldeneysee |
 | Charakter | Dicht, viel Verkehr, Industrie, viele Einsätze | Mehr Wald und Wasser, längere Wege, Hubschrauber wichtig |
 | Typisch | Überfall, Wohnungsbrand, Demo, Gefahrgut | Waldbrand, Wasserrettung, Messe, Staatsbesuch, Unfall auf der A52 |
 
-* **Jedes Haus kann Einsatzort sein.** Der Umriss ist echt, die Räume im Inneren erzeugt das Spiel passend dazu.
+* **Jede Straße kann Einsatzort sein.** Die Straße ist echt, Grundstück und Räume baut das Spiel aus Vorlagen.
 * **Kliniken** liegen an echten Standorten, zum Beispiel die Uniklinik oder die Häuser in Rüttenscheid, Steele und Huttrop.
 * **Wachen:** Lage nach echten Standorten. Du beginnst mit wenigen und schaltest weitere frei. Die gefundenen Quellen nennen unterschiedliche Anzahlen, das wird beim Einbau geprüft.
 * **Erfunden bleiben** Personen, Firmen, Hausnummern und alle Ereignisse. Für Terrorlagen werden erfundene Gebäude genutzt.
@@ -326,38 +341,38 @@ Angekündigt oder überraschend, in Phasen. Zwischen den Phasen bist du in der S
 
 ## 14. Aussehen und Technik
 
-* Klarer Stil von oben mit Schatten, Dächern, Bäumen und Wasser. Tag, Nacht, Regen, Blaulicht auf Straßen und Wänden.
-* Fahrzeuge fahren sichtbar auf echten Straßen. Keine Sprachausgabe, nur Funk, Sirene, Telefon und Feuer.
+* **Stadt:** flache 2D Karte, dunkel, mit Straßenlinien, Stadtteilen und Symbolkarten für die Fahrzeuge. Keine Häuser, keine gezeichneten Autos.
+* **Einsatz:** Draufsicht in flachen Farben. Keine Schatten, keine 3D Effekte.
+* **Nebel:** Nur was deine Kräfte sehen, ist hell. Schon Gesehenes bleibt abgedunkelt.
+* Keine Sprachausgabe, nur Töne für Telefon, Funk und Rückfragen.
 
-**Empfehlung:** TypeScript mit PixiJS (2D über die Grafikkarte). In der Entwicklung im Browser spielbar, am Ende mit Tauri als kleine Mac-App verpackt.
+**Technik:** Reines JavaScript mit Canvas 2D, ohne Bibliothek und ohne Installation. Später kann daraus eine kleine Mac-App werden.
 
-**So bleibt es sparsam trotz ganzer Stadt**
+**So bleibt es sparsam**
 
-* Die Karte ist in Kacheln geteilt, geladen wird nur der sichtbare Teil in passender Genauigkeit.
-* Innenräume entstehen erst, wenn dort ein Einsatz läuft.
-* Solange du im Einsatz bist, braucht die Stadt kaum Rechenleistung, weil sie fast steht. Abgegebene Einsätze werden nur grob berechnet.
-* Die Simulation rechnet 10 Mal pro Sekunde, die Grafik glättet dazwischen.
+* Die Stadt wird mit rund 30 Bildern pro Sekunde gezeichnet, der Einsatz mit 60.
+* Abgegebene Einsätze rechnen ihre Sicht seltener.
+* Liegt das Fenster im Hintergrund, steht alles.
 
-**Ziele auf einem MacBook Air M1** (werden im ersten Prototyp gemessen): 60 Bilder pro Sekunde, wahlweise 30 zum Akku sparen, unter 500 MB Speicher, bei Pause fast keine Last.
+**Gemessen im Testrechner ohne Grafikkarte:** Ein Bild braucht unter einer halben Millisekunde Rechenzeit im Programm, Stadt wie Hausbrand. Auf einem echten Mac ist noch nicht gemessen.
 
 ## 15. Bauplan
 
 | Etappe | Inhalt | Fertig, wenn |
 |---|---|---|
-| **1. Essen lebt** | Innenstadt aus echten Daten, stufenloser Zoom, Verkehr, Einheiten schicken | Man zoomt ruckelfrei von der Stadt bis zum einzelnen Polizisten |
-| **2. Der Parkrempler** | Ein Einsatz komplett: Notruf, zwei Uhren, selbst steuern, Haken, Rückfragen, alle Wendungen außer Bombe | Auch beim fünften Mal ist man neugierig, was passiert |
-| **3. Eine Schicht** | 8 Einsatzarten, Regisseur, 48 Stunden, Auswertung, Geld | Man will noch eine Schicht spielen |
-| **4. Feuer und Zugriff** | Innenräume, Hausbrand, häusliche Gewalt, Patienten | Eine Eskalation fühlt sich spannend und fair an |
-| **5. Ausbau** | Kaufphase, Fähigkeitenbäume, Personal, Ruf | Entscheidungen zwischen den Schichten sind spürbar |
-| **6. Große Lagen** | Bombe, Entschärfer, SEK, Räumung, Demo | Stadtweite Koordination klappt auf einer Karte |
-| **7. Essen Süd** | Zweites Gebiet, Waldbrand, Wasserrettung, Hubschrauber | Der Süden spielt sich spürbar anders |
-| **8. Mac-App** | Restliche Lagen, Einführung, Balance, Verpacken | Doppelklick und los |
+| **1. Prototyp** (fertig) | Karte, 6 Einsatzarten, zwei Uhren, Haken, SEK, Feuer, Schicht, Auswertung | Eine ganze Schicht ist spielbar |
+| **2. Feinschliff** | Rückmeldungen aus dem Spielen, Balance, Bedienung | Man will noch eine Schicht spielen |
+| **3. Mehr Alltag** | Weitere Einsatzarten und Grundrisse, Notrufe aus Bausteinen | Zehn Schichten ohne Wiederholungsgefühl |
+| **4. Ausbau** | Volle Fähigkeitenbäume, weitere Fahrzeuge, Personal, Planung | Entscheidungen zwischen den Schichten sind spürbar |
+| **5. Große Lagen** | Bombe, Räumung, Demo, Jahrmarkt, Staatsbesuch, Terror | Eine Lage prägt die ganze Schicht |
+| **6. Waldbrand und zweite Karte** | Wind, Löschhubschrauber, neues Gebiet | Die zweite Karte spielt sich spürbar anders |
+| **7. Mac-App** | Einführung, Verpacken | Doppelklick und los |
 
-**Größte Risiken:** ruckelfreier Zoom über eine echte Stadt (Etappe 1) und Wendungen, die nicht nerven (Etappe 2). Deshalb kommen beide zuerst.
+**Größte Risiken:** Wiederholung bei nur 6 Einsatzarten und Wendungen, die nerven statt überraschen. Beides zeigt sich nur beim Spielen.
 
 ## 16. Getroffene Annahmen
 
 * 110 und 112 laufen in einer gemeinsamen Leitstelle zusammen. In der Realität ist das meist getrennt.
 * Einzelspieler, offline, Bedienung mit Maus oder Trackpad und Tastatur.
 * Im Einsatz läuft die Stadt mit 10 % weiter. Wer will, stellt sie ganz ab.
-* Beide Gebiete liegen in Essen und können später zu einer Karte zusammenwachsen.
+* Ganz Essen ist die erste Karte, die zweite ist noch offen.

@@ -128,7 +128,7 @@ const Stadtbild = {
     g.drawImage(this.basis, b / 2 + (q.x - s.x) * s.z - w / 2, h / 2 + (q.y - s.y) * s.z - hh / 2, w, hh);
   },
 };
-const SCHRIFT = '"Barlow Semi Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif';
+const SCHRIFT = 'system-ui,-apple-system,"Segoe UI",sans-serif';
 
 // Fahrzeugsymbole als flache Zeichen, 24 x 12 Einheiten
 const SYMBOL = {

@@ -1,7 +1,7 @@
 :root{color-scheme:dark;--grund:#070c12;--feld:#0e1824;--feld2:#152435;--rand:#24384d;--ink:#e9f0f5;--leise:#93a9bb;--pol:#4c9dff;--fw:#ff5a48;--rd:#f2efe6;--gelb:#ffd84d;--gut:#58c779}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--grund);color:var(--ink);font:500 16px/1.4 "Barlow Semi Condensed",Bahnschrift,"Roboto Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+body{margin:0;background:var(--grund);color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 #app{display:grid;height:100%;grid:auto minmax(0,1fr)/250px minmax(0,1fr) 350px}
 #oben{grid-column:1/-1;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:8px 14px;background:var(--feld);border-bottom:1px solid var(--rand)}
 #oben b{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}

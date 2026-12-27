@@ -37,7 +37,7 @@ class Szene {
   frage(text, wahlen, o = {}) { this.fragen.push({ id: laufNr++, text, wahlen, rest: o.zeit || 40, zeit: o.zeit || 40, vorsicht: o.vorsicht ?? 0, wer: o.wer || this.sprecher() }); Spiel.frageNeu(this.e); }
   antwort(i) { const f = this.fragen.shift(); if (!f) return; this.sag('Verstanden: ' + f.wahlen[i].l, 'Leitstelle'); f.wahlen[i].fn(); }
   sprecher() { const a = this.team().find(x => x.rolle !== 'psch'); return a ? a.einheit.name : 'Einsatzstelle'; }
-  brauche(art, text) { if (this.fertig || this.bedarf.has(art) || this.e.einheiten.some(u => u.art === art && (u.status === 3 || (u.status === 4 && this.leute.some(q => q.einheit === u && !q.verletzt))))) return; this.bedarf.add(art); this.sag(text, this.sprecher()); Spiel.anfrage(this.e, art, text); }
+  brauche(art, text, mehr = false) { if (this.fertig || this.bedarf.has(art) || !mehr && this.e.einheiten.some(u => u.art === art && (u.status === 3 || (u.status === 4 && this.leute.some(q => q.einheit === u && !q.verletzt))))) return; this.bedarf.add(art); this.sag(text, this.sprecher()); Spiel.anfrage(this.e, art, text); }
   schluss(text) {
     if (this.fertig) return; this.fertig = true; this.fragen = [];
     if (text) this.sag(text, this.sprecher()); Spiel.einsatzFertig(this.e);
@@ -127,7 +127,7 @@ class Szene {
     // Bewaffneter Täter: erst auf die Entscheidung warten, und Streifen lassen dem SEK den Vortritt
     const lage = this.taktisch && !this.sicher, sek = this.leute.some(q => q.rolle === 'sek' && !q.verletzt) || this.e.einheiten.some(u => u.art === 'sek'), halt = lage && (this.fragen.length > 0 || (p.rolle === 'pol' && sek));
     let best = null, bw = 1e9;
-    for (const a of this.offen(p.rolle)) { if (halt && a.ziel.taeter && a.ziel.waffe && a.kurz !== 'Festnehmen') continue; if (halt && a.tuer) continue; if (a.prio <= 0 || (vergeben.has(a) && !a.mehrere)) continue; const z = this.ortVon(a), w = -a.prio * 30 + abst(p, z); if (w < bw) { bw = w; best = a; } }
+    for (const a of this.offen(p.rolle)) { if (halt && a.ziel.taeter && a.ziel.waffe && a.kurz !== 'Festnehmen') continue; if (halt && a.tuer) continue; if (a.prio <= 0 || (vergeben.has(a) && !a.mehrere)) continue; const z = this.ortVon(a), schwer = a.ziel.koerper ? (100 - a.ziel.koerper.hp) * .28 : 0, w = -a.prio * 30 - schwer + abst(p, z); if (w < bw) { bw = w; best = a; } }
     if (best) this.zuteilen(p, best);
     else if (p.rolle === 'fw' && this.brennt && this.flags.schlauch) p.loescht = true;
     else if (this.suche && !halt && (p.rolle === 'pol' || p.rolle === 'sek')) { const r = this.m.raeume.filter(r => !r.klar).sort((a, b) => abst(p, { x: a.x + a.w / 2, y: a.y + a.h / 2 }) - abst(p, { x: b.x + b.w / 2, y: b.y + b.h / 2 }))[0]; if (r) { p.suchT = this.t; this.gehe(p, r.x + r.w / 2, r.y + r.h / 2); } }
@@ -183,8 +183,11 @@ class Szene {
     if (this.t < 6) return;
     if (this.taktisch && !this.sicher && this.e.einheiten.length && !this.hat('pol') && !this.hat('sek')) { const art = Spiel.freie('sek').length ? 'sek' : 'fustw'; this.brauche(art, `Alle Kräfte vor Ort sind ausgefallen! Wir brauchen dringend: ${ARTEN[art].n}.`); this.suche = true; this.flags.los = 1; }
     if (!this.team().length) return;
+    // Ein Rettungswagen je Patient: fehlende gleich mit anfordern, nicht erst wenn der vorige weg ist
+    const wagen = this.e.einheiten.filter(u => u.art === 'rtw' && !u.patient && (u.status === 3 || u.status === 4)).length;
+    const kranke = this.leute.filter(a => a.koerper && a.koerper.hp > 0 && a.koerper.behandelt && !a.bleibt && !a.weg_);
+    if (kranke.length > wagen) this.brauche('rtw', `${kranke[kranke.length - 1].name} muss in die Klinik, wir brauchen noch einen Rettungswagen.`, true);
     for (const a of this.leute) if (a.koerper && a.koerper.hp > 0 && !a.weg_ && (a.bekannt || a.verletzt) && (this.sicher || !this.taktisch)) {
-      if (a.koerper.behandelt && !a.bleibt && !this.team('rd').some(p => p.einheit.art === 'rtw')) this.brauche('rtw', `${a.name} muss in die Klinik, wir brauchen noch einen Rettungswagen.`);
       if (a.koerper.untersucht && !a.koerper.na && (a.koerper.stillstand || a.koerper.hp < 45) && !this.hat('na')) this.brauche('nef', `${a.name} ist kritisch, bitte einen Notarzt.`);
     }
     for (const a of this.offen()) if (a.prio > 0 && !a.still && !a.rolle.some(r => this.hat(r) || this.leute.some(q => q.einheit && q.rolle === r && !q.verletzt))) { const art = ROLLE[a.rolle[0]].art; this.brauche(art, `Wir brauchen hier: ${ARTEN[art].n}.`); }
