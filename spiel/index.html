@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Einsatzlage Essen</title>
+<meta name="claude:search" content="Ein Leitstellenspiel auf der echten Karte von Essen. Man nimmt Notrufe an, stellt Fragen, schickt Polizei, Feuerwehr und Rettungsdienst los und führt die Kräfte am Einsatzort von oben selbst, mit Nebel, Türen, SEK und Schützen. Dunkle 2D Karte mit Symbolen, ähnlich wie 112 Operator und Breach and Clear Spiele.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div id="app">
+  <header id="oben"></header>
+  <aside id="links"></aside>
+  <main id="mitte"><canvas id="bild" tabindex="0" aria-label="Spielfläche"></canvas><div id="ort"></div><div id="melder" aria-live="polite"></div><div id="leiste"></div><div id="menue" hidden></div><a id="quelle" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende</a></main>
+  <aside id="rechts"></aside>
+</div>
+<div id="blatt" hidden></div>
+<script src="daten/essen.js"></script>
+<script src="js/kern.js"></script>
+<script src="js/karte.js"></script>
+<script src="js/orte.js"></script>
+<script src="js/szene.js"></script>
+<script src="js/einsaetze.js"></script>
+<script src="js/szenenbild.js"></script>
+<script src="js/spiel.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
