@@ -4,31 +4,39 @@ Arbeitstitel: **Einsatzlage Essen**. Alle Zahlen sind Startwerte zum Ausbalancie
 
 ## 1. Die Idee
 
-Du leitest die Notrufe von Polizei, Feuerwehr und Rettungsdienst in Essen. Die Stadt ist **eine durchgehende Welt mit einer Uhr**. Du kannst bei jedem Einsatz stufenlos hineinzoomen und jede einzelne Einsatzkraft selbst steuern. Hast du auf eine Einsatzart keine Lust mehr, setzt du einen Haken und die Einheiten entscheiden selbst. Aber jeder normale Einsatz kann kippen, und dann brauchen sie dich.
+Du leitest die Notrufe von Polizei, Feuerwehr und Rettungsdienst in Essen. Es gibt **zwei Ebenen mit zwei Uhren**: die Stadt und den Einsatz. Du kannst in jeden Einsatz hineinzoomen und jede einzelne Einsatzkraft selbst steuern. Solange du im Einsatz bist, kriecht die Welt drum herum nur noch oder steht ganz still. Hast du auf eine Einsatzart keine Lust mehr, setzt du einen Haken und die Einheiten entscheiden selbst. Aber jeder normale Einsatz kann kippen, und dann brauchen sie dich.
 
 **Drei Grundregeln**
 
-1. Es gibt keine getrennte Szene und keinen Ladebildschirm. Der Parkrempler passiert wirklich an dieser Straße, auf dieser Karte.
+1. Bist du im Einsatz, hast du Ruhe. Die Stadt wartet auf dich.
 2. Du musst nie etwas selbst steuern, aber du kannst es immer.
 3. Kein Einsatz ist garantiert langweilig.
 
-## 2. Eine Welt, eine Uhr
+## 2. Zwei Ebenen, zwei Uhren
 
-**Zoom mit dem Mausrad, ohne Umschalten**
-
-| Zoom | Was du siehst | Was du typischerweise tust |
+| | **Stadt** | **Einsatz** |
 |---|---|---|
-| Weit | Ganz Essen, Einsätze, Fahrzeuge mit Blaulicht | Einheiten schicken, Überblick |
-| Mittel | Straßenzug, Verkehr, einzelne Personen | Absperren, Fahrzeuge aufstellen, evakuieren |
-| Nah | Menschen, Autos, Räume, das Dach blendet aus | Einzelne Kräfte führen, Zugriff, löschen, behandeln |
+| Was du siehst | Ganz Essen, Einsätze, Fahrzeuge mit Blaulicht | Menschen, Autos, Räume, das Dach blendet aus |
+| Was du tust | Notrufe annehmen, Einheiten schicken | Einzelne Kräfte führen, befragen, Zugriff, löschen, behandeln |
+| Uhr | Stadtuhr | Einsatzuhr |
 
-Alles ist auf jeder Stufe bedienbar. Du kannst also ganz nah dran sein und trotzdem einen Notarzt nachfordern. Neue Notrufe erscheinen am Rand und lassen sich annehmen, ohne die Ansicht zu verlassen.
+**Der Wechsel:** Mit dem Mausrad oder per Klick zoomst du in jeden Einsatz hinein und wieder heraus, ohne Ladebildschirm. Der Parkrempler passiert wirklich an dieser Straße auf der Karte. Oben siehst du immer beide Uhren und welche gerade läuft.
 
-**Die Uhr gilt überall gleich.** Wartet ein Patient auf den Notarzt, vergeht für ihn genau so viel Zeit wie für das Auto, das unterwegs ist. Du stellst das Tempo für die ganze Welt ein:
+**Es läuft immer die Uhr, bei der du bist**
 
-* **Pause:** in Ruhe planen, Befehle vorbereiten
-* **Einsatztempo:** 1 Sekunde entspricht 10 Sekunden im Spiel, dazu doppelt so schnell
-* **Ruhetempo:** Ist nichts offen, läuft die Zeit von selbst schnell vor, bis das Telefon klingelt
+| Du bist | Stadtuhr | Einsatzuhr |
+|---|---|---|
+| In der Stadt | normal | dein angefangener Einsatz läuft mit 10 % |
+| Im Einsatz | 10 %, in den Einstellungen auch ganz aus | normal |
+
+* Fünf Minuten im Einsatz sind für die Stadt also nur 30 Sekunden.
+* Solange du im Einsatz bist, klingelt kein neuer Notruf. Er wartet, bis du wieder in der Stadt bist.
+
+**Verstärkung holen:** Du zoomst raus, dein Einsatz läuft fast nicht weiter, du wählst in Ruhe Notarzt oder SEK. Dann zoomst du wieder rein. **Alles, was zu deinem Einsatz fährt, läuft auf der Einsatzuhr mit.** Der Notarzt kommt also wirklich an, während der Rest der Stadt wartet. So bleibt es spannend, ob er rechtzeitig da ist, und niemand kann schummeln, indem er draußen abwartet.
+
+**Einsatz abgeben:** Setzt du den Haken, wechselt der Einsatz auf die Stadtuhr und die Einheiten arbeiten normal weiter, während du dich um anderes kümmerst.
+
+**Tempo:** Pause geht überall. In der Stadt entspricht 1 Sekunde 10 Sekunden im Spiel, dazu doppelt so schnell. Ist nichts offen, läuft die Zeit von selbst schnell vor, bis das Telefon klingelt.
 
 ## 3. Selbst steuern oder Haken setzen
 
@@ -78,13 +86,13 @@ Eine Rückfrage hat immer 2 bis 4 Antworten und eine Bedenkzeit. Antwortest du n
 **Wenn es eine Bombe sein könnte**
 
 1. **Rückfrage:** "Kabel und ein Kanister im Kofferraum. Wir gehen auf Abstand."
-2. **Erste Minuten:** Bereich räumen, Straßen sperren, weitere Streifen. Rauszoomen, um die Sperren zu setzen.
+2. **Erste Minuten:** Bereich räumen, Straßen sperren, weitere Streifen. Das Einsatzgebiet wächst um die umliegenden Straßen.
 3. **Kräfte holen:** Entschärfer, Feuerwehr und RTW in sicherer Entfernung bereitstellen.
 4. **Räumung:** Wohnhäuser leeren. Jemand kann nicht laufen, ein Kind fehlt.
 5. **Täter:** Der Fahrer steht noch da oder ist weg. Befragen oder fahnden.
 6. **Auflösung:** echt, Attrappe oder harmloses Werkzeug. Das weißt du vorher nicht.
 
-Die restliche Stadt läuft dabei weiter. Genau das ist der Reiz.
+Der Rest der Stadt kriecht dabei nur. Du kannst dich ganz auf die Lage konzentrieren. Gebundene Einheiten fehlen dir aber danach in der Stadt.
 
 ## 5. Wendungen: Wie viel ist gut, wie viel zu viel
 
@@ -219,7 +227,7 @@ Nur Text, keine Stimmen. Texte erscheinen Wort für Wort, mit Hintergrundgeräus
 
 ## 9. Schichten
 
-Das Spiel läuft in Schichten von **48 Stunden** Spielzeit. Weil ruhige Phasen schnell vorlaufen, dauert eine Schicht am Bildschirm grob 40 Minuten: etwa 6 Stunden Einsatzgeschehen im Einsatztempo (36 Minuten) und 42 ruhige Stunden im Ruhetempo (4 Minuten). Speichern geht jederzeit.
+Das Spiel läuft in Schichten von **48 Stunden** Spielzeit. Gemeint ist die Stadtuhr. Am Bildschirm dauert eine Schicht grob 40 bis 45 Minuten: rund 18 Minuten Disposition, rund 5 Minuten schnell vorgespulte Ruhe und rund 20 Minuten in Einsätzen. Wer mehr selbst spielt, spielt länger, ohne in der Stadt etwas zu verpassen. Speichern geht jederzeit.
 
 ```
 Planung  >  48 h Dienst  >  Auswertung  >  Kaufen und Fähigkeiten  >  nächste Schicht
@@ -307,7 +315,7 @@ Straßen, Gebäude, Wald und Wasser kommen aus echten Kartendaten von OpenStreet
 
 ## 13. Besondere Lagen
 
-Angekündigt oder überraschend, in Phasen, während der Alltag weitergeht.
+Angekündigt oder überraschend, in Phasen. Zwischen den Phasen bist du in der Stadt und kümmerst dich um den Alltag.
 
 * **Staatsbesuch:** Route sichern, Kreuzungen sperren, Kolonne begleiten. Sperrungen verlängern alle anderen Anfahrten.
 * **Demonstration:** Die Stimmung reagiert auf dich. Zu viel Präsenz provoziert, zu wenig lässt es kippen. Ziel ist ein friedlicher Verlauf.
@@ -327,7 +335,7 @@ Angekündigt oder überraschend, in Phasen, während der Alltag weitergeht.
 
 * Die Karte ist in Kacheln geteilt, geladen wird nur der sichtbare Teil in passender Genauigkeit.
 * Innenräume entstehen erst, wenn dort ein Einsatz läuft.
-* Alle Einsätze folgen denselben Regeln und derselben Uhr. Was du gerade nicht siehst, wird nur gröber berechnet.
+* Solange du im Einsatz bist, braucht die Stadt kaum Rechenleistung, weil sie fast steht. Abgegebene Einsätze werden nur grob berechnet.
 * Die Simulation rechnet 10 Mal pro Sekunde, die Grafik glättet dazwischen.
 
 **Ziele auf einem MacBook Air M1** (werden im ersten Prototyp gemessen): 60 Bilder pro Sekunde, wahlweise 30 zum Akku sparen, unter 500 MB Speicher, bei Pause fast keine Last.
@@ -337,7 +345,7 @@ Angekündigt oder überraschend, in Phasen, während der Alltag weitergeht.
 | Etappe | Inhalt | Fertig, wenn |
 |---|---|---|
 | **1. Essen lebt** | Innenstadt aus echten Daten, stufenloser Zoom, Verkehr, Einheiten schicken | Man zoomt ruckelfrei von der Stadt bis zum einzelnen Polizisten |
-| **2. Der Parkrempler** | Ein Einsatz komplett: Notruf, selbst steuern, Haken, Rückfragen, alle Wendungen außer Bombe | Auch beim fünften Mal ist man neugierig, was passiert |
+| **2. Der Parkrempler** | Ein Einsatz komplett: Notruf, zwei Uhren, selbst steuern, Haken, Rückfragen, alle Wendungen außer Bombe | Auch beim fünften Mal ist man neugierig, was passiert |
 | **3. Eine Schicht** | 8 Einsatzarten, Regisseur, 48 Stunden, Auswertung, Geld | Man will noch eine Schicht spielen |
 | **4. Feuer und Zugriff** | Innenräume, Hausbrand, häusliche Gewalt, Patienten | Eine Eskalation fühlt sich spannend und fair an |
 | **5. Ausbau** | Kaufphase, Fähigkeitenbäume, Personal, Ruf | Entscheidungen zwischen den Schichten sind spürbar |
@@ -351,4 +359,5 @@ Angekündigt oder überraschend, in Phasen, während der Alltag weitergeht.
 
 * 110 und 112 laufen in einer gemeinsamen Leitstelle zusammen. In der Realität ist das meist getrennt.
 * Einzelspieler, offline, Bedienung mit Maus oder Trackpad und Tastatur.
+* Im Einsatz läuft die Stadt mit 10 % weiter. Wer will, stellt sie ganz ab.
 * Beide Gebiete liegen in Essen und können später zu einer Karte zusammenwachsen.
