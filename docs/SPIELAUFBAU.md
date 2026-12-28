@@ -7,12 +7,12 @@ Arbeitstitel: **Einsatzlage Essen**. Alle Zahlen sind Startwerte zum Ausbalancie
 | Bereich | Drin | Fehlt noch |
 |---|---|---|
 | Stadt | Ganz Essen mit echten Straßen, Fahrzeiten, Wachen, Kliniken | Tag und Nacht, Verkehr, Wetter |
-| Einsätze | 6 Arten mit zusammen 24 Verläufen | Alle weiteren Arten aus Abschnitt 5, Ketten über Schichten |
+| Einsätze | 7 Arten mit zusammen 28 Verläufen, davon 1 große Lage mit 4 | Alle weiteren Arten aus Abschnitt 5, Ketten über Schichten |
 | Notrufe | 5 Fragen zur Wahl, 3 davon möglich, teils falsche Antworten | Bausteine für mehr Abwechslung, Anleitung am Telefon |
 | Vor Ort | Rundenweise planen, Nebel, Türen, Feuer, Rauch, Patienten, SEK mit Präzisionsschütze | Mehr Grundrisse, Geräusche als Kreise |
 | Haken | Für Einsatz, Einheit und Einsatzart, dazu Rückfragen | Erfahrung der Besatzungen |
-| Schicht | 48 Stunden, Auswertung, Geld, Ruf, 5 Fahrzeugarten, 9 Fähigkeiten | Planung, volle Fähigkeitenbäume, Speichern mitten in der Schicht |
-| Große Lagen | | Bombe, Demo, Staatsbesuch, Jahrmarkt, Terror, Waldbrand |
+| Schicht | 48 Stunden, Auswertung, Geld, Ruf, 6 Fahrzeugarten, 9 Fähigkeiten | Planung, volle Fähigkeitenbäume, Speichern mitten in der Schicht |
+| Große Lagen | Demo auf dem Kennedyplatz, ab Schicht 2 einmal je Schicht | Bombe, Staatsbesuch, Jahrmarkt, Terror, Waldbrand |
 
 Der Prototyp hat 12 Einsätze in der ersten Schicht, danach 10, 14 oder 18. Das ist weniger als in Abschnitt 5 geplant, bis es mehr Einsatzarten gibt.
 
@@ -348,6 +348,11 @@ Angekündigt oder überraschend, in Phasen. Zwischen den Phasen bist du in der S
 
 * **Staatsbesuch:** Route sichern, Kreuzungen sperren, Kolonne begleiten. Sperrungen verlängern alle anderen Anfahrten.
 * **Demonstration:** Die Stimmung reagiert auf dich. Zu viel Präsenz provoziert, zu wenig lässt es kippen. Ziel ist ein friedlicher Verlauf.
+  * **Schon spielbar:** zwei Lager mit eigener Stimmung von 0 bis 100. Rechts steht immer, was sie gerade hebt oder senkt.
+  * **Was beruhigt:** Kette zwischen den Lagern, Gespräche mit beiden Seiten, Durchsagen, Störer gezielt herausholen.
+  * **Was aufheizt:** Lücken in der Kette, Störer, zu viele Kräfte mitten in der Menge, ungeschickte Antworten auf Rückfragen.
+  * **Vier Verläufe:** verlorenes Kind, Pyrotechnik, Vorstoß der Gegendemo, herrenloser Rucksack. Ab etwa 95 Punkten kippt es in Krawall.
+  * **Fehlt noch:** Wasserwerfer, ein Demozug durch mehrere Straßen, Auswirkungen auf den Verkehr in der Stadt.
 * **Jahrmarkt:** Viele kleine Einsätze auf engem Raum, volle Rettungswege, verlorene Kinder, möglicher Unfall am Fahrgeschäft.
 * **Terrorlage:** Widersprüchliche Anrufe, mehrere gemeldete Orte, nicht alle stimmen. Nie alles auf einmal schicken.
 * **Waldbrand:** Der Wind treibt die Front durch den Stadtwald. Schneisen, Pendelverkehr mit Wasser vom See, Räumung.
@@ -378,11 +383,11 @@ Angekündigt oder überraschend, in Phasen. Zwischen den Phasen bist du in der S
 | **2. Feinschliff** | Rückmeldungen aus dem Spielen, Balance, Bedienung | Man will noch eine Schicht spielen |
 | **3. Mehr Alltag** | Weitere Einsatzarten und Grundrisse, Notrufe aus Bausteinen | Zehn Schichten ohne Wiederholungsgefühl |
 | **4. Ausbau** | Volle Fähigkeitenbäume, weitere Fahrzeuge, Personal, Planung | Entscheidungen zwischen den Schichten sind spürbar |
-| **5. Große Lagen** | Bombe, Räumung, Demo, Jahrmarkt, Staatsbesuch, Terror | Eine Lage prägt die ganze Schicht |
+| **5. Große Lagen** | Demo (fertig), Bombe, Räumung, Jahrmarkt, Staatsbesuch, Terror | Eine Lage prägt die ganze Schicht |
 | **6. Waldbrand und zweite Karte** | Wind, Löschhubschrauber, neues Gebiet | Die zweite Karte spielt sich spürbar anders |
 | **7. Mac-App** | Einführung, Verpacken | Doppelklick und los |
 
-**Größte Risiken:** Wiederholung bei nur 6 Einsatzarten und Wendungen, die nerven statt überraschen. Beides zeigt sich nur beim Spielen.
+**Größte Risiken:** Wiederholung bei nur 7 Einsatzarten und Wendungen, die nerven statt überraschen. Beides zeigt sich nur beim Spielen.
 
 ## 16. Getroffene Annahmen
 

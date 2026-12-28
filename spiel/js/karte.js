@@ -47,7 +47,8 @@ const Netz = (() => {
   }
   const wohn = kanten.map((e, i) => i).filter(i => kanten[i].kl >= 3 && kanten[i].name && kanten[i].len > 40);
   const zufallsort = () => { const e = kanten[wahl(wohn)]; const [x, y] = knoten[e.a]; return { k: e.a, x, y, strasse: e.name, teil: stadtteil(x, y) }; };
-  return { K, knoten, kanten, teile, auf, feld, weg, naechster, stadtteil, zufallsort };
+  const festerOrt = o => { const k = naechster(o.x, o.y), [x, y] = knoten[k]; return { k, x, y, strasse: o.strasse, teil: stadtteil(x, y) }; };
+  return { K, knoten, kanten, teile, auf, feld, weg, naechster, stadtteil, zufallsort, festerOrt };
 })();
 
 // Feste Orte im Spiel. Lage nach OpenStreetMap, Namen vereinfacht.
@@ -136,5 +137,6 @@ const SYMBOL = {
   nef: new Path2D('M1 9V5.500L3 2.200H16.500L19 5.200 22.500 5.900V9h-2.200a2 2 0 0 0-4 0H7.800a2 2 0 0 0-4 0Z M12.500 3.300V5.200H17.300L15.800 3.300Z M6.200 3.200v1.200H5v1.200h1.200v1.200h1.200V5.600h1.200V4.400H7.400V3.200Z'),
   rtw: new Path2D('M1 9V1.200H15.500V3H19l3.500 3.300V9h-2.200a2 2 0 0 0-4 0H7.800a2 2 0 0 0-4 0Z M16.600 4.100V6.200H20.300L18.200 4.100Z M7 2.600v1.500H5.500v1.500H7v1.500h1.500V5.600H10V4.100H8.500V2.600Z'),
   hlf: new Path2D('M1 9V1.500H16.500V1H20.500L22.500 5V9h-1.800a2 2 0 0 0-4 0H7.800a2 2 0 0 0-4 0Z M17.700 2.200V5H21.200L19.900 2.200Z M3 3.200V6.500H5.500V3.200Z M6.500 3.200V6.500H9V3.200Z M10 3.200V6.500H12.500V3.200Z'),
+  grukw: new Path2D('M1 9V1.800L2.300 1H17.500L20.300 4.500 22.500 5.300V9h-2.200a2 2 0 0 0-4 0H7.800a2 2 0 0 0-4 0Z M15.800 2.300V4.500H18.900L17.100 2.300Z M3.200 2.500V4.300H6V2.500Z M7.200 2.500V4.300H10V2.500Z M11.200 2.500V4.300H14V2.500Z'),
   sek: new Path2D('M1 9V2.800L2.800 1.200H17L19.500 4.300 22.500 5.200V9h-2.200a2 2 0 0 0-4 0H7.800a2 2 0 0 0-4 0Z M15 2.500V4.600H18.200L16.500 2.500Z M4 3H12V4.200H4Z'),
 };

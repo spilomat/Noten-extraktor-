@@ -24,9 +24,12 @@ Stand: **erster spielbarer Prototyp**.
 
 Am Einsatzort wird in Runden gespielt: Die Zeit steht, du planst jede Kraft einzeln, dann laufen alle Pläne gleichzeitig. Der Boden ist in Felder von 1 x 1 m geteilt, auf jedem Feld steht höchstens eine Kraft. Blau markiert ist, wie weit die gewählte Kraft in dieser Runde kommt. Oben lässt sich auf Echtzeit umschalten.
 
+Die Bereitschaftspolizei führst du als ganze Gruppe: Ein Klick wählt alle sechs, ein Klick auf den Boden stellt sie als Kette auf. R dreht die Kette, ein zweiter Klick auf dieselbe Person wählt sie einzeln.
+
 ## Aufbau
 
 * `spiel/` das Spiel, reines JavaScript ohne Bibliotheken
+* `spiel/js/demo.js` die große Lage Demonstration mit Menschenmenge und Stimmung
 * `spiel/daten/essen.js` Straßen, Stadtteile, Wasser und Wald
 * `werkzeug/karte_bauen.py` erzeugt die Kartendaten neu
 * [Spielaufbau](docs/SPIELAUFBAU.md) das ganze Konzept mit Bauplan

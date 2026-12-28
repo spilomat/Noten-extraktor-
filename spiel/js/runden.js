@@ -1,17 +1,18 @@
 'use strict';
 // Rundenmodus am Einsatzort: Zeit steht, jede Kraft bekommt eine Folge von Schritten, dann laufen alle Pläne gleichzeitig.
 // Gelaufen wird auf Feldern von 1 x 1 m, eine Kraft je Feld, bei Gefahr nur so weit, wie sie in der Runde kommt.
-// Schritte: geh {x,y} | tu {a} | versorg {ziel} | warte | stellung {blick} | loesch
+// Schritte: geh {x,y} | tu {a} | versorg {ziel} | warte | stellung {blick} | loesch | kette {blick}
 
 const Runden = {
+  GEDRAENGE: .3, // so viele Sekunden mehr kostet ein Feld voller Menschen
   an: e => !!e && !S.echtzeit && S.drin === e && !!e.szene && !e.haken && e.phase !== 'fertig' && (!e.szene.team().length || e.szene.team().some(p => !p.auto)),
   steht(e) { return this.an(e) && !e.szene.runde.laeuft; },
   tempo(e) { const r = e.szene.runde; return !this.an(e) ? 1 : !r.laeuft ? 0 : r.modus === 'warten' && !r.gefahr ? 5 : 1; },
   eigene: s => s.team().filter(p => !p.auto && p.zustand !== 'im Wagen'),
   tutWas: p => !!(p.plan.length && !p.hakt || p.auftrag || p.weg.length || p.loescht || p.traegt || p.freigabe && p.stellung),
-  bereit: p => !(p.plan.length || p.auftrag || p.loescht || p.traegt || p.stellung),
+  bereit: p => !(p.plan.length || p.auftrag || p.loescht || p.traegt || p.stellung || p.kette),
   bewaffnet: s => s.leute.some(a => a.taeter && a.waffe && a.bekannt && !a.gesichert && !a.weg_),
-  gefahr(s) { return this.bewaffnet(s) || s.taktisch && !s.sicher || s.suche && !s.leute.some(a => a.taeter && a.gesichert) || s.brennt || s.leute.some(a => a.taeter && a.flucht && !a.gesichert && !a.weg_) || !!s.flags.rennt; },
+  gefahr(s) { return this.bewaffnet(s) || s.taktisch && !s.sicher || s.suche && !s.leute.some(a => a.taeter && a.gesichert) || s.brennt || s.leute.some(a => a.taeter && a.flucht && !a.gesichert && !a.weg_) || !!s.flags.rennt || !!s.flags.heiss; },
   laenge(s) { return this.bewaffnet(s) ? 3 : 4; },
   v: p => TEMPO_ROLLE[p.rolle] * (p.traegt ? .6 : 1),
 
@@ -35,7 +36,7 @@ const Runden = {
     const l = this.eigene(s), neu = s.offen().find(a => a.prio > 0 && !r.kennt.has(a.id));
     if (r.modus === 'warten') { if (neu) this.ende(s, `Neu: ${neu.l}.`); return; }
     const hakt = l.find(p => p.hakt); if (hakt && !l.some(p => p !== hakt && this.tutWas(p))) { this.ende(s, `${hakt.name} kommt nicht weiter, der Weg ist versperrt.`); return; }
-    const fertig = l.find(p => p.war && !this.tutWas(p));
+    const fertig = l.find(p => p.war && !this.tutWas(p) && !p.kette); if (r.modus === 'ruhig' && !fertig && !l.some(p => this.tutWas(p))) { this.ende(s, 'Die Kette steht.'); return; }
     if (r.modus === 'runde') { if (r.t > .3 && !l.some(p => this.tutWas(p))) { r.frei += dt; if (r.frei > .6) this.ende(s, 'Alle Aufträge erledigt.'); } else r.frei = 0; return; }
     // Ruhige Lage: anhalten, sobald jemand frei ist und es für ihn etwas zu tun gibt
     if (fertig) { r.frei += dt; const vergeben = new Set(s.leute.filter(q => q.auftrag).map(q => q.auftrag.a)); if (s.offen(fertig.rolle).some(a => a.prio > 0 && !vergeben.has(a) && !l.some(q => q.plan.some(c => c.a === a))) || r.frei > 3) this.ende(s, `${fertig.name} ist fertig.`); }
@@ -44,7 +45,7 @@ const Runden = {
   // ---------- Schritte ausführen ----------
   schritt(s, p, dt) {
     const c = p.plan[0]; if (!c || s.runde.aus) return; const weiter = () => { p.plan.shift(); p.hakt = false; p.haktT = 0; };
-    if (!c.los && !c.hin && c.art !== 'warte') { p.stellung = false; p.freigabe = false; p.loescht = false; p.auftrag = null; s.anhalten(p); }
+    if (!c.los && !c.hin && c.art !== 'warte') { p.kette = false; p.stellung = false; p.freigabe = false; p.loescht = false; p.auftrag = null; s.anhalten(p); }
     if (c.art === 'geh') {
       if (c.los && !p.weg.length && Math.hypot(p.x - c.x, p.y - c.y) < .75) { weiter(); return; }
       if (!c.los || !p.weg.length && s.t > (p.nachT || 0)) {
@@ -70,6 +71,7 @@ const Runden = {
       p.weg = []; const alle = this.eigene(s).filter(q => q.plan.some(k => k.art === 'warte') && !q.hakt); if (alle.every(q => q.plan[0].art === 'warte')) for (const q of alle) { q.plan.shift(); q.zeichenT = s.t; }
     } else if (c.art === 'stellung') { s.inStellung(p); if (c.blick !== undefined) p.blick = c.blick; weiter(); }
     else if (c.art === 'loesch') { p.loescht = true; weiter(); }
+    else if (c.art === 'kette') { p.kette = true; p.blick = c.blick; weiter(); }
   },
 
   // ---------- Planen ----------
@@ -85,7 +87,7 @@ const Runden = {
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= b || ny >= h || !s.frei(nx, ny)) continue;
         if (dx && dy && (!s.frei(nx, y) || !s.frei(x, ny) || s.zelle(nx, ny) === 'D' || s.zelle(x, y) === 'D')) continue;
-        const n = ny * b + nx, t = T[k] + (dx && dy ? 1.414 : 1) / v + (s.zelle(nx, ny) === 'D' && s.tuerBei(nx, ny).zu ? .6 : 0) + (s.feuer[n] > .15 ? 8 : 0);
+        const n = ny * b + nx, t = T[k] + (dx && dy ? 1.414 : 1) / v + (s.zelle(nx, ny) === 'D' && s.tuerBei(nx, ny).zu ? .6 : 0) + (s.feuer[n] > .15 ? 8 : 0) + (s.demo && s.demo.dicht[n] ? (dx && dy ? 1.414 : 1) * this.GEDRAENGE : 0);
         if (t < T[n] - 1e-4) { T[n] = t; her[n] = k; const q = Math.max(e, Math.floor(t * 20)); (eimer[q] || (eimer[q] = [])).push(n); }
       }
     }
@@ -95,7 +97,7 @@ const Runden = {
   // Der geplante Weg gilt, solange er noch frei ist
   folgt(s, p, c) { if (!c.weg || !c.weg.length || Math.max(Math.abs(c.weg[0].x - p.x), Math.abs(c.weg[0].y - p.y)) > 1.1 || !c.weg.every(q => s.frei(q.x, q.y))) return false; p.weg = c.weg.map(q => ({ ...q })); return true; },
   // Felder, auf denen am Ende schon jemand steht
-  belegt(s, p) { const v = new Set(); for (const q of s.leute) { if (q === p || q.weg_ || q.zustand === 'im Wagen' || !q.einheit && !q.bekannt) continue; const o = q.einheit && !q.auto ? this.endOrt(q) : !q.einheit && !q.zuSehen && q.lx !== undefined ? { x: q.lx, y: q.ly } : q; v.add(Math.floor(o.y) * s.b + Math.floor(o.x)); if (q.einheit && s.runde.laeuft) { const z = q.weg[q.weg.length - 1] || q; v.add(Math.floor(z.y) * s.b + Math.floor(z.x)); } } return v; },
+  belegt(s, p) { const v = new Set(); for (const q of s.leute) { if (q === p || p instanceof Set && p.has(q) || q.weg_ || q.zustand === 'im Wagen' || !q.einheit && !q.bekannt) continue; const o = q.einheit && !q.auto ? this.endOrt(q) : !q.einheit && !q.zuSehen && q.lx !== undefined ? { x: q.lx, y: q.ly } : q; v.add(Math.floor(o.y) * s.b + Math.floor(o.x)); if (q.einheit && s.runde.laeuft) { const z = q.weg[q.weg.length - 1] || q; v.add(Math.floor(z.y) * s.b + Math.floor(z.x)); } } return v; },
   // Restzeit der laufenden Runde nach allen geplanten Schritten. Nach einem Zeichen beginnt eine volle Reichweite.
   rest(s, p) {
     let t = this.laenge(s); const v = this.v(p), lang = (von, w) => { let d = 0; for (const q of w) { d += Math.hypot(q.x - von.x, q.y - von.y); von = q; } return d / v; }; let o = p;
@@ -113,7 +115,7 @@ const Runden = {
     const nein = this.pruefeFeld(s, p, x, y); if (nein && !(lang && nein === 'weit')) return false; const F = this.feld(s, p, this.endOrt(p)), w = this.pfad(F, Math.floor(y) * s.b + Math.floor(x)); if (!w.length) return true;
     const z = w[w.length - 1]; p.plan.push({ art: 'geh', x: z.x, y: z.y, weg: w }); return true;
   },
-  tun(s, p, a) { const c = this.zuZiel(s, p, s.ortVon(a), a.r); if (!c) return false; p.plan.push({ art: 'tu', a, ...c }); return true; },
+  tun(s, p, a) { if (a.kette) { const w = this.gruppe(s, p).filter(q => !q.auftrag && !q.plan.length); return w.length > 0 && this.kette(s, w, a.ziel.x, a.ziel.y, false, Math.max(1, Math.min(3, Math.floor(18 / w.length)))); } const c = this.zuZiel(s, p, s.ortVon(a), a.r); if (!c) return false; p.plan.push({ art: 'tu', a, ...c }); return true; },
   versorgen(s, p, z) { const c = this.zuZiel(s, p, z, 1.5); if (!c) return false; p.plan.push({ art: 'versorg', ziel: z, ...c }); return true; },
   zuZiel(s, p, ziel, reich) { const z = ziel.rolle && !ziel.einheit && !ziel.zuSehen && ziel.lx !== undefined ? { x: ziel.lx, y: ziel.ly } : { x: ziel.x, y: ziel.y }, c = this.platz(s, p, z, reich, this.endOrt(p)); return c && { ...c, zx: z.x, zy: z.y }; },
   // Nächstes freies Feld, von dem aus das Ziel in Reichweite ist
@@ -126,9 +128,23 @@ const Runden = {
   },
   // Wie viele Runden eine Aufgabe braucht
   runden(s, p, a) { if (!this.gefahr(s)) return 1; const c = this.zuZiel(s, p, s.ortVon(a), a.r); return c ? Math.max(1, Math.ceil((c.zeit + a.dauer - this.rest(s, p)) / this.laenge(s)) + 1) : 1; },
-  zurueck(p) { if (p.plan.length) { const c = p.plan.pop(); if (c.los) { p.auftrag = null; p.weg = []; } } else this.leeren(p); },
+  // Eine Gruppe ist die Besatzung eines Gruppenwagens. Sie wird wie eine Figur geführt.
+  gruppe: (s, p) => p.rolle !== 'bepo' ? [p] : Runden.eigene(s).filter(q => q.einheit === p.einheit),
+  // Plätze einer Kette um einen Mittelpunkt: quer = waagerecht, weite = Abstand in Feldern
+  kettenPlaetze(s, w, x, y, quer, weite) {
+    const m = new Set(w), voll = this.belegt(s, m), l = [...w].sort((a, b) => quer ? a.x - b.x : a.y - b.y), n = l.length, X = Math.floor(x), Y = Math.floor(y), erg = [];
+    l.forEach((p, i) => {
+      const o = Math.round((i - (n - 1) / 2) * weite), F = this.feld(s, p, p); let gut = null;
+      for (const [d, e] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1], [3, 0], [-3, 0]]) { const zx = X + (quer ? o + e : d), zy = Y + (quer ? d : o + e), k = zy * s.b + zx; if (zx < 0 || zy < 0 || zx >= s.b || zy >= s.h || voll.has(k) || !isFinite(F.T[k])) continue; gut = { p, x: zx + .5, y: zy + .5, k, F }; break; }
+      if (gut) { voll.add(gut.k); erg.push(gut); }
+    }); return erg;
+  },
+  kette(s, w, x, y, quer, weite) {
+    const l = this.kettenPlaetze(s, w, x, y, quer, weite); l.forEach((z, i) => { this.leeren(z.p); const weg = this.pfad(z.F, z.k), seite = (i % 2 ? 1 : -1); if (weg.length) z.p.plan.push({ art: 'geh', x: z.x, y: z.y, weg }); z.p.plan.push({ art: 'kette', blick: quer ? seite * Math.PI / 2 : seite > 0 ? 0 : Math.PI }); }); return l.length > 0;
+  },
+  zurueck(p) { if (p.plan.length) { const c = p.plan.pop(); if (c.art === 'kette' && p.plan.length) p.plan.pop(); if (c.los) { p.auftrag = null; p.weg = []; } } else this.leeren(p); },
   leeren(p) { p.plan = []; p.auftrag = null; p.weg = []; p.loescht = false; p.hakt = false; },
-  name: c => ({ geh: 'Gehen', warte: 'Auf Zeichen warten', stellung: 'In Stellung', loesch: 'Löschen', versorg: 'Versorgen' })[c.art] || c.a.kurz,
+  name: c => ({ geh: 'Gehen', warte: 'Auf Zeichen warten', stellung: 'In Stellung', loesch: 'Löschen', kette: 'Kette halten', versorg: 'Versorgen' })[c.art] || c.a.kurz,
   text(p) { return p.plan.filter((c, i) => c.art !== 'geh' || i === p.plan.length - 1).map(c => this.name(c)).join(', '); },
 
   // Linie, Halte und der Ort am Ende der Runde, für das Bild

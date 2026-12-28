@@ -6,7 +6,8 @@ const S = {
   phase: 'start', uhr: 0, tempo: 1, drin: null, schicht: 1, geld: 4000, ruf: 50, einheiten: [], einsaetze: [], plan: [], log: [], punkte: { pol: 0, fw: 0, rd: 0, ls: 0 }, skills: {},
   gewaehlt: null, gespraech: null, auswahl: new Set(), melder: [], typHaken: {}, selbst: {}, gefragt: {}, zuletzt: {}, stadtAus: false, flotte: null, letzterTyp: null, nachEskal: 9, ruhigeSchichten: 0,
 };
-const FLOTTE = [['fustw', 'pmitte'], ['fustw', 'pmitte'], ['fustw', 'pnord'], ['fustw', 'pborb'], ['fustw', 'psteele'], ['fustw', 'psued'], ['fustw', 'pkupf'], ['rtw', 'f1'], ['rtw', 'f2'], ['rtw', 'f4'], ['rtw', 'f5'], ['rtw', 'f31'], ['nef', 'f4'], ['nef', 'f1'], ['hlf', 'f1'], ['hlf', 'f2'], ['hlf', 'f4'], ['hlf', 'f5'], ['sek', 'psued']];
+const FLOTTE = [['fustw', 'pmitte'], ['fustw', 'pmitte'], ['fustw', 'pnord'], ['fustw', 'pborb'], ['fustw', 'psteele'], ['fustw', 'psued'], ['fustw', 'pkupf'], ['rtw', 'f1'], ['rtw', 'f2'], ['rtw', 'f4'], ['rtw', 'f5'], ['rtw', 'f31'], ['nef', 'f4'], ['nef', 'f1'], ['hlf', 'f1'], ['hlf', 'f2'], ['hlf', 'f4'], ['hlf', 'f5'], ['sek', 'psued'], ['grukw', 'psued'], ['grukw', 'psued']];
+const SCHWER = ['eskal', 'gross'];
 
 const Spiel = {
   kann: id => !!S.skills[id],
@@ -15,7 +16,7 @@ const Spiel = {
 
   // ---------- Speichern zwischen den Schichten ----------
   sichern() { try { localStorage.setItem('einsatzlage-1', JSON.stringify({ schicht: S.schicht, geld: S.geld, ruf: S.ruf, flotte: S.flotte, punkte: S.punkte, skills: S.skills, typHaken: S.typHaken, echtzeit: !!S.echtzeit, selbst: S.selbst, gefragt: S.gefragt, zuletzt: S.zuletzt, ton: Ton.an })); } catch (e) { /* ohne Speicher spielbar */ } },
-  laden() { try { const d = JSON.parse(localStorage.getItem('einsatzlage-1')); if (!d || !Array.isArray(d.flotte)) return false; Ton.an = d.ton !== false; delete d.ton; Object.assign(S, d); return true; } catch (e) { return false; } },
+  laden() { try { const d = JSON.parse(localStorage.getItem('einsatzlage-1')); if (!d || !Array.isArray(d.flotte)) return false; Ton.an = d.ton !== false; delete d.ton; if (!d.flotte.some(f => f[0] === 'grukw')) d.flotte.push(['grukw', 'psued'], ['grukw', 'psued']); Object.assign(S, d); return true; } catch (e) { return false; } },
   neu() { Object.assign(S, { schicht: 1, geld: 4000, ruf: 50, flotte: FLOTTE.map(f => [...f]), punkte: { pol: 0, fw: 0, rd: 0, ls: 0 }, skills: {}, typHaken: {}, selbst: {}, gefragt: {}, zuletzt: {} }); },
 
   // ---------- Schicht ----------
@@ -26,7 +27,7 @@ const Spiel = {
       return { id: i + 1, art, org: a.org, name: (art === 'fustw' ? 'Streife ' : a.k + ' ') + nr[art], wache, x: wache.x, y: wache.y, k: wache.k, status: 2, weg: [], einsatz: null, haken: false, patient: null, platz: S.flotte.slice(0, i).filter(f => f[1] === w).length, team: a.team.map(() => { if (!namen.length) namen = mische(NACHNAMEN); return namen.pop(); }) };
     });
     Object.assign(S, { uhr: 0, tempo: 1, drin: null, einsaetze: [], log: [], gewaehlt: null, gespraech: null, melder: [], phase: 'dienst', letzterTyp: null, nachEskal: 9, verloren: 0, startGeld: S.geld }); S.auswahl.clear();
-    this.planen(); this.sichern();
+    this.planen(); this.sichern(); const g = S.plan.find(p => p.art === 'gross'); if (g) S.melder.push({ art: 'info', text: `Vorschau: ${uhrzeit(g.t)} Demo auf dem Kennedyplatz. Halte die Gruppenwagen frei.`, rest: 18 });
   },
   planen() {
     const r = zufall(), muster = S.schicht === 1 ? [12, 7, 3, 2] : r < .3 ? [10, 6, 3, 1] : r < .75 ? [14, 8, 4, 2] : [18, 10, 5, 3];
@@ -34,14 +35,16 @@ const Spiel = {
     // Eskalationen verteilen: nie am Anfang, immer mindestens zwei ruhige dazwischen
     let folge; for (let v = 0; v < 400; v++) { folge = mische(lage); let l = -9, ok = folge[0] !== 'eskal' && folge[1] !== 'eskal'; folge.forEach((a, i) => { if (a === 'eskal') { if (i - l < 3) ok = false; l = i; } }); if (ok) break; }
     const wellen = Math.ceil(n / 3), t = []; for (let w = 0; w < wellen; w++) { let z = 500 + (ENDE - 14000) * w / wellen + zahl(0, 9000); if (!w) z = 260; for (let i = 0; i < 3 && t.length < n; i++) { t.push(z); z += zahl(260, 1100); } }
-    S.plan = t.map((z, i) => ({ t: z, art: folge[i] })); S.heftig = n >= 18 ? 'heftig' : n <= 10 ? 'ruhig' : 'normal';
+    S.plan = t.map((z, i) => ({ t: z, art: folge[i] }));
+    // Ab der zweiten Schicht gibt es am Samstagnachmittag eine angekündigte große Lage
+    if (S.schicht >= 2) { const g = 108000 + zahl(-4000, 4000); S.plan = [...S.plan.filter(p => !(p.art === 'eskal' && Math.abs(p.t - g) < 6000)), { t: g, art: 'gross' }].sort((a, b) => a.t - b.t); } S.heftig = n >= 18 ? 'heftig' : n <= 10 ? 'ruhig' : 'normal';
   },
   waehleVerlauf(art) {
     const m = []; for (const id in TYPEN) for (const v of TYPEN[id].verl) if (v.art === art && id !== S.letzterTyp) { const l = S.zuletzt[id + v.id]; const alt = l === undefined ? 9 : S.schicht - l; const da = S.einsaetze.some(e => e.typ === id && e.v.id === v.id); m.push({ id, v, w: (art === 'eskal' && alt < 2 ? .08 : alt < 1 ? .15 : 1) * (da ? .1 : 1) }); }
     let r = zufall() * m.reduce((s, x) => s + x.w, 0); for (const x of m) if ((r -= x.w) <= 0) return x; return m[m.length - 1];
   },
   anruf(art, fest) {
-    const x = fest || this.waehleVerlauf(art), T = TYPEN[x.id], o = Netz.zufallsort();
+    const x = fest || this.waehleVerlauf(art), T = TYPEN[x.id], o = T.platz ? Netz.festerOrt(T.platz) : Netz.zufallsort();
     const e = { id: Date.now() + '' + ganz(100, 999), typ: x.id, T, v: x.v, ...o, phase: 'klingelt', t0: S.uhr, wart: 60, einheiten: [], gesendet: [], fragen: [], text: wahl(T.anfang), haken: !!S.typHaken[x.id], anfragen: [], funk: [], extra: 0, verzug: 0, stich: null, begonnen: false, betreten: false, warteEcht: 0 };
     S.einsaetze.push(e); S.letzterTyp = x.id; S.zuletzt[x.id + x.v.id] = S.schicht; Ton.klingeln(); return e;
   },
@@ -81,7 +84,7 @@ const Spiel = {
     const f = KLINIKEN.map(k => ({ k, d: Netz.feld(k.k).d[e.k] })).sort((a, b) => a.d - b.d)[0].k; u.klinik = f; u.k = e.k; u.weg = []; this.fahre(u, f.k);
   },
   einsatzFertig(e) {
-    e.phase = 'fertig'; e.anfragen = []; const eskal = e.v.art === 'eskal', s = e.szene, an = (e.tAn - e.t0) / 60;
+    e.phase = 'fertig'; e.anfragen = []; const eskal = SCHWER.includes(e.v.art), s = e.szene, an = (e.tAn - e.t0) / 60;
     const tempo = an <= 5.5 ? 1.2 : an <= 8 ? 1.2 - .2 * (an - 5.5) / 2.5 : Math.max(.5, 1 - (an - 8) / 16);
     if (e.falsch) s.note(-.1, 'Stichwort unterschätzt, zu wenig Kräfte zuerst');
     const q = klemme(s.qual, 0, eskal && !e.haken ? 1.25 : 1), grund = (e.v.geld || e.T.geld) * (e.v.art === 'klein' ? 1.6 : 1), kosten = e.gesendet.reduce((a, u) => a + ARTEN[u.art].kosten, 0) + e.extra;
@@ -105,7 +108,7 @@ const Spiel = {
   takt(echt) {
     if (S.phase !== 'dienst') return; const dt = Math.min(.1, echt), c = this.stadtRate() * dt; S.uhr += c * 10;
     // Notrufe: der Regisseur hält neue Anrufe zurück, wenn genug los ist
-    if (!S.drin && S.plan.length && S.uhr >= S.plan[0].t) { const p = S.plan[0], off = this.offene(); if (off.length >= 5 || (p.art === 'eskal' && off.some(e => e.v.art === 'eskal')) || off.some(e => e.phase === 'klingelt')) p.t = S.uhr + 200; else { S.plan.shift(); this.anruf(p.art); } }
+    if (!S.drin && S.plan.length && S.uhr >= S.plan[0].t) { const p = S.plan[0], off = this.offene(); if (off.length >= 5 || (SCHWER.includes(p.art) && off.some(e => SCHWER.includes(e.v.art))) || off.some(e => e.phase === 'klingelt')) p.t = S.uhr + 200; else { S.plan.shift(); this.anruf(p.art); } }
     for (const e of [...S.einsaetze]) {
       if (e.phase === 'fertig') continue; const r = this.rate(e) * dt;
       if (e.phase === 'klingelt') { e.wart -= r; if (e.wart <= 0) { e.phase = 'fertig'; e.erg = null; S.verloren++; S.ruf = klemme(S.ruf - 5, 0, 100); this.melde(null, 'Anrufer hat aufgelegt. Niemand ist rangegangen.', 'warn'); } continue; }
@@ -132,7 +135,7 @@ const Spiel = {
     if (u.status !== 3) return; const e = u.einsatz; if (!e || e.phase === 'fertig') { this.heim(u); return; }
     u.status = 4; u.k = e.k;
     if (!e.szene) {
-      e.tAn = S.uhr; e.verzug = klemme((e.tAn - e.t0 - ZIEL) / ZIEL, 0, 1.4); e.falsch = e.v.art === 'eskal' && e.gesendet.length < 2; e.phase = 'vorort';
+      e.tAn = S.uhr; e.verzug = klemme((e.tAn - e.t0 - ZIEL) / ZIEL, 0, 1.4); e.falsch = e.v.art === 'eskal' && e.gesendet.length < 2 || e.v.art === 'gross' && !e.gesendet.some(q => q.art === 'grukw'); e.phase = 'vorort';
       const s = e.szene = new Szene(e, e.T.ort, chance(.5)); s.standardAufgaben(); e.v.start(s); s.gesehenAussen(); if (!e.haken) { e.begonnen = true; Ton.frage(); }
     }
     e.szene.ankunft(u); this.funkNeu(e, u.name, 'Sind vor Ort.');
@@ -140,7 +143,7 @@ const Spiel = {
 
   // ---------- Schichtende ----------
   schichtEnde() { S.geld -= FIX; S.phase = 'auswertung'; S.ruhigeSchichten = S.log.some(e => e.v.art === 'eskal') ? 0 : S.ruhigeSchichten + 1; for (const k in S.punkte) S.punkte[k] = Math.floor(S.punkte[k]); UI.neu(); },
-  kaufen(art) { const a = ARTEN[art]; if (S.geld < a.preis) return; const w = { pol: ['pkett', 'pkupf', 'pborb', 'pnord', 'psteele', 'pmitte'], rd: ['f8', 'f3', 'f31', 'f1', 'f2'], fw: ['f3', 'f8', 'f31', 'f1'] }[a.org]; const zahlen = w.map(i => S.flotte.filter(f => f[0] === art && f[1] === i).length); S.geld -= a.preis; S.flotte.push([art, art === 'sek' ? 'psued' : w[zahlen.indexOf(Math.min(...zahlen))]]); Ton.gut(); this.sichern(); },
+  kaufen(art) { const a = ARTEN[art]; if (S.geld < a.preis) return; const w = { pol: ['pkett', 'pkupf', 'pborb', 'pnord', 'psteele', 'pmitte'], rd: ['f8', 'f3', 'f31', 'f1', 'f2'], fw: ['f3', 'f8', 'f31', 'f1'] }[a.org]; const zahlen = w.map(i => S.flotte.filter(f => f[0] === art && f[1] === i).length); S.geld -= a.preis; S.flotte.push([art, art === 'sek' || art === 'grukw' ? 'psued' : w[zahlen.indexOf(Math.min(...zahlen))]]); Ton.gut(); this.sichern(); },
   lernen(id) { const k = SKILLS.find(s => s.id === id); if (S.skills[id] || S.punkte[k.org] < k.p) return; S.punkte[k.org] -= k.p; S.skills[id] = 1; Ton.gut(); this.sichern(); },
   weiter() { S.schicht++; this.schichtStart(); },
 };

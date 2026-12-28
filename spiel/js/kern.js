@@ -24,10 +24,11 @@ const ARTEN = {
   rtw: { n: 'Rettungswagen', k: 'RTW', org: 'rd', team: ['rd', 'rd'], preis: 12000, kosten: 40 },
   nef: { n: 'Notarztfahrzeug', k: 'NEF', org: 'rd', team: ['na', 'rd'], preis: 10000, kosten: 60 },
   hlf: { n: 'Löschfahrzeug', k: 'HLF', org: 'fw', team: ['fw', 'fw', 'fw', 'fw'], preis: 25000, kosten: 90 },
+  grukw: { n: 'Gruppenwagen', k: 'GruKw', org: 'pol', team: ['bepo', 'bepo', 'bepo', 'bepo', 'bepo', 'bepo'], preis: 30000, kosten: 150 },
   sek: { n: 'SEK', k: 'SEK', org: 'pol', team: ['sek', 'sek', 'sek', 'psch'], preis: 60000, kosten: 600 },
 };
 const ROLLE = {
-  pol: { n: 'Polizist', art: 'fustw' }, sek: { n: 'SEK Zugriff', art: 'sek' }, psch: { n: 'Präzisionsschütze', art: 'sek' },
+  pol: { n: 'Polizist', art: 'fustw' }, bepo: { n: 'Bereitschaftspolizei', art: 'grukw' }, sek: { n: 'SEK Zugriff', art: 'sek' }, psch: { n: 'Präzisionsschütze', art: 'sek' },
   rd: { n: 'Sanitäter', art: 'rtw' }, na: { n: 'Notarzt', art: 'nef' }, fw: { n: 'Feuerwehr', art: 'hlf' },
 };
 const NACHNAMEN = 'Albrecht Aydin Becker Brandt Dombrowski Ehlers Fischer Grabowski Hartmann Jansen Kaya Koch Kowalski Krause Lehmann Lorenz Malik Neumann Nowak Özdemir Peters Pohl Reimann Richter Sander Schulte Simon Stein Vogt Wagner Weiß Winter Yilmaz Zimmermann'.split(' ');

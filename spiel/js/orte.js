@@ -66,9 +66,17 @@ const Orte = (() => {
       return m;
     },
   };
+  // Innenstadtplatz für Kundgebungen: links die Bühne, rechts der Gegenprotest, dazwischen die Gasse
+  bau.platz = () => {
+    const m = neu(','); strasseUnten(m); m.grund = ','; m.fuell(0, 0, B, 3, '#'); for (let x = 2; x < B - 2; x += 4) m.fenster(x, 2, 2);
+    m.deko.push({ art: 'platten', x: 0, y: 3, w: B, h: 18 }); m.ding('buehne', 2, 8, 4, 7); m.ding('kiosk', 39, 4, 4, 2); m.ding('brunnen', 39, 11, 4, 4); m.ding('bank', 11, 19, 3, 1); m.ding('bank', 31, 19, 3, 1);
+    for (const [x, y] of [[4, 5], [4, 18], [37, 18], [43, 18]]) m.baum(x, y);
+    m.punkte = { leitung: [7, 7], sprecher: [32, 4], sperre: [23, 24], durchsage: [23, 21], kiosk: [40, 6], brunnen: [38, 13], haltestelle: [9, 20], raeumen: [7, 15], technik: [3, 16], rucksack: [6, 15], flucht: [1, 20], sammel: [22, 20], drueben: [22, 26] };
+    return m;
+  };
   // Spiegeln bringt Abwechslung bei gleichem Grundriss
   function spiegeln(m) {
-    m.z = m.z.map(r => [...r].reverse());
+    m.gespiegelt = true; m.z = m.z.map(r => [...r].reverse());
     m.tueren.forEach(t => { t.x = B - 1 - t.x; }); m.raeume.forEach(r => { r.x = B - r.x - r.w; }); m.deko.forEach(d => { d.x = d.art === 'baum' ? B - d.x : B - d.x - d.w; });
     for (const k in m.punkte) m.punkte[k] = [B - 1 - m.punkte[k][0], m.punkte[k][1]];
     return m;

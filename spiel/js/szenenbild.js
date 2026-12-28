@@ -3,7 +3,7 @@
 
 const Szenenbild = {
   z: 20, x: 23, y: 14, minZ: 10, nebel: null, basis: null, basisZ: 0, basisSzene: null, basisTueren: '',
-  start(s) { this.s = s; this.basisSzene = null; this.zoom = 1.28; this.x = s.b / 2; this.y = s.h / 2 + 1; },
+  start(s) { this.s = s; this.basisSzene = null; this.zoom = s.demo ? 1 : 1.28; this.x = s.b / 2; this.y = s.h / 2 + 1; },
   mass(b, h) { const oben = 0, m = this.minZ = Math.min(b / this.s.b, (h - oben) / this.s.h); this.z = m * this.zoom; const hw = b / 2 / this.z, hh = h / 2 / this.z; this.x = hw * 2 >= this.s.b ? this.s.b / 2 : klemme(this.x, hw, this.s.b - hw); const o = 56 / this.z, u = 0; this.y = hh * 2 >= this.s.h + o + u ? this.s.h / 2 + (u - o) / 2 : klemme(this.y, hh - o, this.s.h - hh + u); },
   px(x, y, b, h) { return [(x - this.x) * this.z + b / 2, (y - this.y) * this.z + h / 2]; },
   welt(px, py, b, h) { return { x: (px - b / 2) / this.z + this.x, y: (py - h / 2) / this.z + this.y }; },
@@ -13,7 +13,7 @@ const Szenenbild = {
     const s = this.s, m = s.m, c = this.basis = this.basis || document.createElement('canvas'), q = Math.min(48, Math.ceil(this.z * dpr)); c.width = s.b * q; c.height = s.h * q;
     const g = c.getContext('2d'); g.setTransform(q, 0, 0, q, 0, 0);
     const raum = (x, y) => m.raeume.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h), bodenF = { Bad: '#a9c1c6', Küche: '#cdbfa4', Flur: '#bfa079', Lager: '#a7a59d', Büro: '#b9b3a2', Verkaufsraum: '#d3d0c6', Kinderzimmer: '#d2b98c' };
-    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.b; x++) { let z = m.z[y][x]; const r = raum(x, y); let f = this.farben[z] || (r ? '#c9a877' : '#4a4e55'); if (r && r.n !== 'Parkplatz' && z !== '#' && z !== 'o') f = bodenF[r.n] || '#c9a877'; if (z === 'h' && !r) f = '#5c7a45'; if (r && r.n === 'Parkplatz' && z === 'h') f = '#4a4e55'; g.fillStyle = f; g.fillRect(x, y, 1.03, 1.03); }
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.b; x++) { let z = m.z[y][x]; const r = raum(x, y); let f = this.farben[z] || (r ? '#c9a877' : '#4a4e55'); if (r && r.n !== 'Parkplatz' && z !== '#' && z !== 'o') f = bodenF[r.n] || '#c9a877'; if ((z === 'h' || z === 'T') && !r) f = this.farben[m.grund || '.']; if (r && r.n === 'Parkplatz' && z === 'h') f = '#4a4e55'; g.fillStyle = f; g.fillRect(x, y, 1.03, 1.03); }
     // Dielen und Fliesen
     g.lineWidth = .03; for (const r of m.raeume) { if (r.n === 'Parkplatz') continue; g.strokeStyle = 'rgba(0,0,0,.09)'; g.beginPath(); for (let y = r.y + 1; y < r.y + r.h; y++) { g.moveTo(r.x, y); g.lineTo(r.x + r.w, y); } if (/Bad|Küche|Verkauf/.test(r.n)) for (let x = r.x + 1; x < r.x + r.w; x++) { g.moveTo(x, r.y); g.lineTo(x, r.y + r.h); } g.stroke(); }
     for (const d of m.deko) this.ding(g, d);
@@ -36,6 +36,12 @@ const Szenenbild = {
       case 'zeile': R('#8d9196', x, y, w, h, .05); R('#3b3f45', x + .6, y + .12, .9, .56, .05); R('#c6cbd0', x + 2.4, y + .15, .9, .5, .15); break;
       case 'theke': R('#6a4c31', x, y, w, h); R('#8a6845', x + .15, y + .15, w - .3, h - .3); R('#2e3338', x + .5, y + .6, .9, .7); break;
       case 'regal': R('#4c4f54', x, y, w, h, .03); { const f = ['#b5483f', '#c99b3b', '#3f74a8', '#5c8a55', '#d8d3c4']; const l = w > h; for (let i = .1, n = 0; i < (l ? w : h) - .3; i += .5, n++) { R(f[n % 5], l ? x + i : x + .12, l ? y + .12 : y + i, l ? .38 : .33, l ? .33 : .38, .03); R(f[(n + 2) % 5], l ? x + i : x + .55, l ? y + .55 : y + i, l ? .38 : .33, l ? .33 : .38, .03); } } break;
+      case 'platten': g.strokeStyle = 'rgba(0,0,0,.1)'; g.lineWidth = .04; g.beginPath(); for (let i = 0; i <= w; i += 2) { g.moveTo(x + i, y); g.lineTo(x + i, y + h); } for (let j = 0; j <= h; j += 2) { g.moveTo(x, y + j); g.lineTo(x + w, y + j); } g.stroke(); break;
+      case 'buehne': R('#3a2f28', x, y, w, h, .1); R('#6b5545', x + .2, y + .2, w - .4, h - .4, .05); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = .05; g.beginPath(); for (let j = 1; j < h; j++) { g.moveTo(x + .2, y + j); g.lineTo(x + w - .2, y + j); } g.stroke(); R('#17191d', x + .4, y + .4, 1, 1); R('#17191d', x + .4, y + h - 1.4, 1, 1); R('#c9ced3', x + w / 2 + .2, y + h / 2 - .12, .9, .24, .1); break;
+      case 'kiosk': R('#8c3b2e', x, y, w, h, .1); for (let i = 0; i < w - .3; i += .8) R('#e9e4d8', x + .2 + i, y + .15, .4, h - .3, .02); break;
+      case 'brunnen': g.fillStyle = '#7d8288'; g.beginPath(); g.arc(x + w / 2, y + h / 2, w / 2, 0, 7); g.fill(); g.fillStyle = '#6fb0cc'; g.beginPath(); g.arc(x + w / 2, y + h / 2, w / 2 - .35, 0, 7); g.fill(); g.fillStyle = '#a4aab0'; g.beginPath(); g.arc(x + w / 2, y + h / 2, .5, 0, 7); g.fill(); break;
+      case 'bank': R('#7d5b3c', x, y + .2, w, .55, .06); g.fillStyle = '#5d432b'; g.fillRect(x, y + .44, w, .06); break;
+      case 'rucksack': R('#23262b', x, y, w, h, .18); R('#b5483f', x + .15, y + .3, w - .3, .1, .03); break;
       case 'tonne': R('#2d3a33', x, y, w, h, .1); R('#3f5247', x + .1, y + .1, w - .2, h - .3, .08); break;
     }
   },
@@ -44,10 +50,11 @@ const Szenenbild = {
     R('#17191c', -b / 2 - .06, -l / 2 + .6, b + .12, .8); R('#17191c', -b / 2 - .06, l / 2 - 1.4, b + .12, .8); R(f, -b / 2, -l / 2, b, l, .32); R('#1f2a33', -b / 2 + .18, -l / 2 + 1.05, b - .36, .75, .12); R('#1f2a33', -b / 2 + .2, l / 2 - 1.05, b - .4, .5, .1); R('#f3ecc4', -b / 2 + .12, -l / 2 + .04, .4, .18, .05); R('#f3ecc4', b / 2 - .52, -l / 2 + .04, .4, .18, .05); if (extra) extra(R); g.restore();
   },
   wagen(g, w, t) {
-    const a = w.einheit.art, blink = Math.floor(t * 3) % 2, gross = a === 'hlf', l = { fustw: 4.6, nef: 4.6, rtw: 6, hlf: 7.4, sek: 5.6 }[a], b = { fustw: 1.9, nef: 1.9, rtw: 2.2, hlf: 2.4, sek: 2.1 }[a];
-    const farbe = { fustw: '#dfe5ea', nef: '#e8443a', rtw: '#f1ede2', hlf: '#c5281f', sek: '#2a2f36' }[a];
+    const a = w.einheit.art, blink = Math.floor(t * 3) % 2, gross = a === 'hlf', l = WAGEN_L[a], b = { fustw: 1.9, nef: 1.9, rtw: 2.2, hlf: 2.4, sek: 2.1, grukw: 2.1 }[a];
+    const farbe = { fustw: '#dfe5ea', nef: '#e8443a', rtw: '#f1ede2', hlf: '#c5281f', sek: '#2a2f36', grukw: '#c9d2da' }[a];
     this.auto(g, w.x, w.y, Math.PI / 2, b, l, farbe, R => {
       if (a === 'fustw') { R('#1f5fb0', -b / 2, -l / 2 + .95, b, .1, 0); R('#1f5fb0', -b / 2, .1, .28, 1.6, 0); R('#1f5fb0', b / 2 - .28, .1, .28, 1.6, 0); }
+      if (a === 'grukw') { R('#1f5fb0', -b / 2, -l / 2 + 2.5, b, .28, 0); R('#1f5fb0', -b / 2, -l / 2 + 2.5, .3, 2.8, 0); R('#1f5fb0', b / 2 - .3, -l / 2 + 2.5, .3, 2.8, 0); for (let i = 0; i < 3; i++) R('#9aa5ae', -.5, -.1 + i * .8, 1, .4, .06); }
       if (a === 'rtw') { R('#e8443a', -b / 2, .2, b, .5, 0); R('#e8443a', -.12, 1, .24, 1.2, 0); R('#e8443a', -.6, 1.48, 1.2, .24, 0); }
       if (a === 'nef') { R('#f3e03b', -b / 2, .3, b, .35, 0); }
       if (gross) { R('#8a8f95', -.75, -1, .3, 4.2, 0); R('#8a8f95', .45, -1, .3, 4.2, 0); for (let i = 0; i < 6; i++) R('#8a8f95', -.75, -.8 + i * .7, 1.5, .12, 0); R('#f3e03b', -b / 2, 3.2, b, .2, 0); }
@@ -57,7 +64,7 @@ const Szenenbild = {
   // Figur von oben: Füße, Schultern, Kopf
   figur(g, a, t) {
     const k = a.klein ? .72 : 1, r = a.rolle, liegt = a.zustand === 'liegt';
-    const F = { pol: ['#1d3f77', '#132a50', '#e8c79f'], sek: ['#2b3038', '#14171b', '#3a4049'], psch: ['#4d5340', '#2c3024', '#5b624c'], rd: ['#d8392e', '#f1ede2', '#e8c79f'], na: ['#f08a1f', '#fff3d9', '#e8c79f'], fw: ['#23262d', '#d9c43a', '#d8d3b8'] }[r] || [a.farbe, a.farbe, '#e8c79f'];
+    const F = { pol: ['#1d3f77', '#132a50', '#e8c79f'], bepo: ['#22406b', '#0f2038', '#e9eef2'], sek: ['#2b3038', '#14171b', '#3a4049'], psch: ['#4d5340', '#2c3024', '#5b624c'], rd: ['#d8392e', '#f1ede2', '#e8c79f'], na: ['#f08a1f', '#fff3d9', '#e8c79f'], fw: ['#23262d', '#d9c43a', '#d8d3b8'] }[r] || [a.farbe, a.farbe, '#e8c79f'];
     g.save(); g.translate(a.x, a.y); g.rotate(a.blick + Math.PI / 2); g.scale(1.28 * k, 1.28 * k);
     if (liegt) { g.fillStyle = F[1]; g.beginPath(); g.roundRect(-.2, .1, .4, .85, .1); g.fill(); }
     else if (a.weg.length) { const s = Math.sin(t * 11 + a.id) * .18; g.fillStyle = '#17191c'; g.beginPath(); g.ellipse(-.15, s, .09, .16, 0, 0, 7); g.ellipse(.15, -s, .09, .16, 0, 0, 7); g.fill(); }
@@ -73,6 +80,7 @@ const Szenenbild = {
     g.fillStyle = F[1]; if (r === 'pol') g.fillRect(-.3, .05, .6, .07); if (r === 'rd' || r === 'na') g.fillRect(-.36, .0, .72, .08); if (r === 'fw') { g.fillRect(-.34, .06, .68, .06); g.fillStyle = '#c9a12a'; g.fillRect(-.12, .08, .24, .2); }
     g.fillStyle = r === 'ziv' ? a.haar : r === 'rd' || r === 'na' ? '#4a3524' : F[1] === '#d9c43a' ? '#e6dfb0' : F[1]; g.beginPath(); g.arc(0, -.02, .19, 0, 7); g.fill();
     if (r === 'ziv' || r === 'rd' || r === 'na') { g.fillStyle = F[2]; g.beginPath(); g.arc(0, -.12, .11, 0, 7); g.fill(); }
+    if (r === 'bepo') { g.fillStyle = '#e9eef2'; g.beginPath(); g.arc(0, -.02, .2, 0, 7); g.fill(); g.fillStyle = '#2f7bff'; g.fillRect(-.2, .0, .4, .07); if (!liegt) { g.strokeStyle = '#a9d4f5'; g.lineWidth = .1; g.beginPath(); g.arc(0, .06, .52, -2.35, -.8); g.stroke(); } }
     if (r === 'pol') { g.fillStyle = '#eef2f5'; g.beginPath(); g.arc(0, -.02, .1, 0, 7); g.fill(); }
     g.restore();
   },
@@ -89,7 +97,7 @@ const Szenenbild = {
   },
   // Reichweite der gewählten Kraft und das Feld unter der Maus
   reichweite(g, s) {
-    const w = [...UI.wahl].filter(a => !a.verletzt), p = w.length === 1 ? w[0] : null; if (!p || !Runden.eigene(s).includes(p)) return; const l = p.plan[p.plan.length - 1]; if (l && l.art === 'stellung' || p.stellung && !p.plan.length) return;
+    const w = [...UI.wahl].filter(a => !a.verletzt); if (UI.alsKette(s, w)) { this.kettenBild(g, s, w); return; } const p = w.length === 1 ? w[0] : null; if (!p || !Runden.eigene(s).includes(p)) return; const l = p.plan[p.plan.length - 1]; if (l && l.art === 'stellung' || p.stellung && !p.plan.length) return;
     const weit = Runden.reichweite(s, p), F = Runden.feld(s, p, Runden.endOrt(p));
     if (isFinite(weit)) {
       const voll = Runden.belegt(s, p), innen = (x, y) => x >= 0 && y >= 0 && x < s.b && y < s.h && F.T[y * s.b + x] <= weit + .01; g.fillStyle = 'rgba(86,170,255,.27)';
@@ -99,6 +107,23 @@ const Szenenbild = {
     const z = UI.zelle; if (!z || !$('menue').hidden) return; const x = Math.floor(z.x), y = Math.floor(z.y); if (x < 0 || y < 0 || x >= s.b || y >= s.h || !s.frei(x, y)) return; const nein = Runden.pruefeFeld(s, p, x, y);
     if (!nein) { g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = .08; g.beginPath(); const o = Runden.endOrt(p); g.moveTo(o.x, o.y); for (const q of Runden.pfad(F, y * s.b + x)) g.lineTo(q.x, q.y); g.stroke(); }
     g.strokeStyle = nein ? '#ff5a48' : '#ffffff'; g.lineWidth = .1; g.strokeRect(x + .05, y + .05, .9, .9);
+  },
+  // Vorschau der Kette unter der Maus
+  kettenBild(g, s, w) {
+    const z = UI.zelle; if (!z || !$('menue').hidden || z.x < 0 || z.y < 0 || z.x >= s.b || z.y >= s.h) return; const schl = [Math.floor(z.x), Math.floor(z.y), UI.quer, UI.weite, s.t, w.map(p => p.id + ':' + p.plan.length).join()].join('|');
+    if (this.kS !== schl) { this.kS = schl; this.kL = Runden.kettenPlaetze(s, w, z.x, z.y, UI.quer, UI.weite); } g.strokeStyle = '#ffffff'; g.fillStyle = 'rgba(86,170,255,.4)'; g.lineWidth = .1;
+    for (const q of this.kL) { g.fillRect(q.x - .45, q.y - .45, .9, .9); g.strokeRect(q.x - .45, q.y - .45, .9, .9); } if (this.kL.length > 1) { g.setLineDash([.2, .2]); g.beginPath(); this.kL.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.stroke(); g.setLineDash([]); }
+  },
+  // Menschenmenge einer Kundgebung: schlichte Figuren, Schilder, Fackeln und die Linie zwischen den Lagern
+  menge(g, s, t) {
+    const D = s.demo; if (D.phase === 'laeuft') { const x = Demo.X(s, Demo.MITTE); g.lineWidth = .16; for (let i = 0; i < D.reihen.length; i++) { const y = Demo.OBEN + i; g.strokeStyle = D.reihen[i] ? 'rgba(88,199,121,.85)' : 'rgba(255,90,72,.6)'; g.beginPath(); g.moveTo(x, y + (D.reihen[i] ? 0 : .22)); g.lineTo(x, y + (D.reihen[i] ? 1 : .78)); g.stroke(); } }
+    for (const m of D.menge) {
+      const w = m.blick, c = Math.cos(w), q = Math.sin(w), h = D[m.g].h; if (m.geht) { const f = Math.sin(t * 10 + m.ph) * .2; g.fillStyle = '#17191c'; g.beginPath(); g.arc(m.x - q * .16 + c * f, m.y + c * .16 + q * f, .12, 0, 7); g.arc(m.x + q * .16 - c * f, m.y - c * .16 - q * f, .12, 0, 7); g.fill(); }
+      g.fillStyle = m.farbe; g.beginPath(); g.ellipse(m.x, m.y, .27, .47, w, 0, 7); g.fill(); if (h > 60 && m.ph > 2) { g.strokeStyle = m.farbe; g.lineWidth = .17; g.beginPath(); g.moveTo(m.x - q * .4, m.y + c * .4); g.lineTo(m.x - q * .34 + c * (.45 + .12 * Math.sin(t * 8 + m.ph)), m.y + c * .34 + q * (.45 + .12 * Math.sin(t * 8 + m.ph))); g.stroke(); }
+      g.fillStyle = m.haar; g.beginPath(); g.arc(m.x, m.y, .23, 0, 7); g.fill(); g.fillStyle = '#e8c79f'; g.beginPath(); g.arc(m.x + c * .1, m.y + q * .1, .12, 0, 7); g.fill();
+      if (m.schild) { const o = Math.sin(t * 1.6 + m.ph) * .08; g.fillStyle = '#6b5545'; g.fillRect(m.x + .3, m.y - .75 + o, .08, .7); g.fillStyle = m.g === 'A' ? '#dff0d8' : '#ffe3bd'; g.fillRect(m.x - .22, m.y - 1.28 + o, 1.1, .62); g.fillStyle = m.g === 'A' ? '#2f6b45' : '#9a4f1c'; g.fillRect(m.x - .1, m.y - 1.14 + o, .85, .1); g.fillRect(m.x - .1, m.y - .94 + o, .6, .1); }
+    }
+    for (const p of D.pyro) { const a = D.t - p.t, st = Math.min(1, (26 - a) / 6), f = .8 + Math.sin(t * 23 + p.x) * .2; for (let i = 0; i < 7; i++) { const u = (a * .22 + i / 7) % 1; g.fillStyle = `rgba(214,170,170,${.34 * (1 - u) * st})`; g.beginPath(); g.arc(p.x + Math.sin(i * 2.1) * .5 + u * 3.2, p.y - u * 2.4 + Math.cos(i * 1.7) * .5, .5 + u * 1.7, 0, 7); g.fill(); } g.fillStyle = `rgba(255,70,50,${.55 * st})`; g.beginPath(); g.arc(p.x, p.y, .9 * f, 0, 7); g.fill(); g.fillStyle = '#ffe3d0'; g.beginPath(); g.arc(p.x, p.y, .24 * f, 0, 7); g.fill(); }
   },
   // Geplante Wege: voll bis zum Rundenende, danach gestrichelt. Der Ring zeigt, wo jemand am Rundenende steht.
   plaene(g, s, zeig) {
@@ -132,6 +157,7 @@ const Szenenbild = {
     for (const q of s.zeichen) if (q.art === 'huetchen') for (const o of [0, 1.1, 2.2]) { g.fillStyle = '#ef6a1f'; g.beginPath(); g.arc(q.x - .6, q.y - 1.6 + o, .22, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(q.x - .6, q.y - 1.6 + o, .1, 0, 7); g.fill(); }
     // Wasserstrahlen
     s.spritzer = s.spritzer.filter(q => s.t - q.t < .15); g.strokeStyle = '#a9dcf2'; g.lineWidth = .16; for (const q of s.spritzer) { g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.zx + Math.sin(t * 20) * .2, q.zy); g.stroke(); }
+    if (s.demo) this.menge(g, s, t);
     const zeig = UI.wahl; // Wege der gewählten Kräfte
     g.setLineDash([.3, .25]); g.lineWidth = .08; g.strokeStyle = '#ffffffaa'; const plan = Runden.an(s.e); for (const a of zeig) if (!plan && a.weg && a.weg.length) { g.beginPath(); g.moveTo(a.x, a.y); for (const q of a.weg) g.lineTo(q.x, q.y); g.stroke(); } g.setLineDash([]);
     for (const a of s.leute) if (!a.einheit && a.zuSehen && !a.weg_) this.figur(g, a, t);
@@ -146,8 +172,9 @@ const Szenenbild = {
     if (plan) this.plaene(g, s, zeig);
     // Letzte bekannte Positionen
     P(); g.textAlign = 'center'; g.textBaseline = 'middle'; const fs = klemme(z * .62, 11, 15);
-    const belegt = []; const wort = (x, y, tx, f = '#fff', gr = fs) => { g.font = `600 ${gr}px ${SCHRIFT}`; let [px, py] = this.px(x, y, b, h); const w = g.measureText(tx).width + 10; for (let i = 0; i < 6 && belegt.some(q => Math.abs(q[0] - px) < (q[2] + w) / 2 && Math.abs(q[1] - py) < gr * 1.5); i++) py -= gr * 1.55; belegt.push([px, py, w]); g.fillStyle = 'rgba(7,12,18,.82)'; g.beginPath(); g.roundRect(px - w / 2, py - gr * .72, w, gr * 1.44, 4); g.fill(); g.fillStyle = f; g.fillText(tx, px, py + 1); };
-    if (plan) for (const [m, f, an] of this.schilder) { const [px, py] = this.px(m.x, m.y, b, h); g.globalAlpha = an ? 1 : .8; g.fillStyle = '#070c12'; g.beginPath(); g.arc(px, py, 8, 0, 7); g.fill(); g.fillStyle = m.c.art === 'warte' ? '#ffd84d' : f; g.beginPath(); g.arc(px, py, 6, 0, 7); g.fill(); g.globalAlpha = 1; if (an) wort(m.x, m.y + 1.15, Runden.name(m.c), m.c.art === 'warte' ? '#ffd84d' : '#fff', fs - 1); }
+    const belegt = []; const wort = (x, y, tx, f = '#fff', gr = fs) => { g.font = `600 ${gr}px ${SCHRIFT}`; let [px, py] = this.px(x, y, b, h); const w = g.measureText(tx).width + 10; for (let i = 0; i < 6 && belegt.some(q => Math.abs(q[0] - px) < (q[2] + w) / 2 && Math.abs(q[1] - py) < gr * 1.5); i++) py -= gr * 1.55; px = klemme(px, w / 2 + 4, Math.max(w / 2 + 4, b - w / 2 - 4)); belegt.push([px, py, w]); g.fillStyle = 'rgba(7,12,18,.82)'; g.beginPath(); g.roundRect(px - w / 2, py - gr * .72, w, gr * 1.44, 4); g.fill(); g.fillStyle = f; g.fillText(tx, px, py + 1); };
+    if (plan) for (const [m, f, an] of this.schilder) { const [px, py] = this.px(m.x, m.y, b, h); g.globalAlpha = an ? 1 : .8; g.fillStyle = '#070c12'; g.beginPath(); g.arc(px, py, 8, 0, 7); g.fill(); g.fillStyle = m.c.art === 'warte' ? '#ffd84d' : f; g.beginPath(); g.arc(px, py, 6, 0, 7); g.fill(); g.globalAlpha = 1; if (an && m.c.art !== 'kette') wort(m.x, m.y + 1.15, Runden.name(m.c), m.c.art === 'warte' ? '#ffd84d' : '#fff', fs - 1); }
+    if (s.demo) for (const g of ['A', 'B']) { const D = s.demo; if (D.menge.some(m => m.g === g)) wort(Demo.X(s, g === 'A' ? 13.5 : 32), 3.7, D[g].n, D.krawall ? '#ff9d90' : ['#a8e6bb', '#ffe39a', '#ffb48a', '#ff9d90'][Demo.stufe(D[g].h)]); }
     for (const r of s.m.raeume) if (r.n !== 'Parkplatz') { const [px, py] = this.px(r.x + r.w / 2, r.y + r.h / 2, b, h); g.font = `600 ${fs}px ${SCHRIFT}`; g.fillStyle = r.klar ? 'rgba(20,24,30,.42)' : 'rgba(255,255,255,.34)'; g.fillText(r.klar ? r.n : r.n + ' ?', px, py); }
     for (const a of s.leute) {
       if (a.weg_ || a.zustand === 'im Wagen') continue;
@@ -155,7 +182,7 @@ const Szenenbild = {
         if (!a.bekannt) continue; const da = a.zuSehen || (a.markT !== undefined && s.t - a.markT < 4), x = da ? a.x : a.lx ?? a.x, y = da ? a.y : a.ly ?? a.y; if (!da) { const [px, py] = this.px(x, y, b, h); g.strokeStyle = a.taeter && a.waffe && !a.gesichert ? '#ff5a48' : '#c9d6e2'; g.setLineDash([4, 4]); g.lineWidth = 2; g.beginPath(); g.arc(px, py, z * .6, 0, 7); g.stroke(); g.setLineDash([]); }
         else if (a.taeter && a.waffe && !a.gesichert) { const [px, py] = this.px(x, y, b, h); g.strokeStyle = '#ff5a48'; g.lineWidth = 2; g.beginPath(); g.arc(px, py, z * .8, 0, 7); g.stroke(); }
         wort(x, y - 1.5, a.name + (a.gesichert ? ' (gesichert)' : a.waffe === 'messer' ? ' (Messer)' : a.waffe === 'pistole' ? ' (Pistole)' : ''), a.taeter && a.waffe && !a.gesichert ? '#ff9d90' : '#fff', fs - 1);
-      } else if (zeig.has(a) || a === UI.ueber) wort(a.x, a.y - 1.5, a.name, FARBE[a.einheit.org], fs - 1);
+      } else if (zeig.has(a) || a === UI.ueber) { if (!(a.rolle === 'bepo' && zeig.size > 1 && a !== UI.ueber)) wort(a.x, a.y - 1.5, a.name, FARBE[a.einheit.org], fs - 1); }
       if (a.koerper && a.koerper.hp > 0 && (a.koerper.untersucht || a.koerper.stillstand || a.zustand === 'liegt') && (a.zuSehen || a.einheit)) { const [px, py] = this.px(a.x, a.y + 1.05, b, h), w = z * 1.7; g.fillStyle = '#070c12'; g.fillRect(px - w / 2 - 1, py - 1, w + 2, 6); g.fillStyle = a.koerper.stillstand ? (Math.floor(t * 4) % 2 ? '#ff5a48' : '#7a2018') : a.koerper.hp < 35 ? '#ff5a48' : a.koerper.hp < 65 ? '#f2b33d' : '#58c779'; g.fillRect(px - w / 2, py, w * klemme(a.koerper.hp / 100, .03, 1), 4); }
       if (a.tut > 0 && a.auftrag) { const [px, py] = this.px(a.x, a.y, b, h); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(px, py, z * .72, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * klemme(a.tut, 0, 1)); g.stroke(); }
       if (a.verletzt) wort(a.x, a.y - 1.5, a.name + ' verletzt', '#ff9d90', fs - 1);
@@ -165,6 +192,7 @@ const Szenenbild = {
       const al = s.t - q.t, [px, py] = this.px(q.x, q.y, b, h);
       if (q.art === 'laut' && al < 1) { g.strokeStyle = `rgba(255,255,255,${.7 * (1 - al)})`; g.lineWidth = 2; g.beginPath(); g.arc(px, py, z * (1 + al * 8), 0, 7); g.stroke(); }
       if (q.art === 'blend' && al < .7) { g.fillStyle = `rgba(255,255,255,${.9 * (1 - al / .7)})`; g.beginPath(); g.arc(px, py, z * 5, 0, 7); g.fill(); }
+      if (q.art === 'wurf' && al < .55) { const u = al / .55, [ex, ey] = this.px(q.zx, q.zy, b, h); g.save(); g.translate(px + (ex - px) * u, py + (ey - py) * u - Math.sin(u * Math.PI) * z * 1.4); g.rotate(t * 14); g.fillStyle = '#7fd08a'; g.fillRect(-z * .22, -z * .08, z * .44, z * .16); g.restore(); }
       if (q.art === 'schuss' && al < .18) { const [ex, ey] = this.px(q.zx, q.zy, b, h); g.strokeStyle = '#ffe48a'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py); g.lineTo(ex, ey); g.stroke(); }
       if (q.art === 'musik') { const w = (t * 1.2) % 1; g.strokeStyle = `rgba(201,214,226,${.5 * (1 - w)})`; g.lineWidth = 2; g.beginPath(); g.arc(px, py, z * (1 + w * 4), 0, 7); g.stroke(); }
     }

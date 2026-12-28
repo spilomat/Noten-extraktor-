@@ -49,6 +49,8 @@ i{font-style:normal}
 #menue{position:absolute;display:grid;gap:3px;background:var(--feld);border:1px solid #3b5874;border-radius:8px;padding:5px;z-index:3;width:max-content;max-width:290px}#menue[hidden]{display:none}#menue button{border-color:transparent}
 .teamkopf{display:flex;align-items:center;gap:9px;padding:10px 14px 2px;border-top:1px solid var(--rand);font-weight:700}.teamkopf svg{width:34px;height:20px;border-radius:3px;padding:3px 4px}
 .team{display:grid;padding:0 8px}.team button{border:0;background:none;padding:5px 7px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.team button span{flex:none}.team button small{text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.team button.an{background:#dfe9f1}.team button.an small{color:#3a4c5b}
+.teamkopf button{margin-left:auto;padding:3px 9px;font-size:14px}
+.lage{display:grid;gap:8px}.lage p{margin:0}.lage span{display:flex;justify-content:space-between;gap:8px;line-height:1.25}.lage u{display:block;height:9px;border-radius:5px;background:var(--rand);overflow:hidden;margin-top:4px;text-decoration:none}.lage i{display:block;height:100%;transition:width .3s}.h0{background:var(--gut)}.h1{background:var(--gelb)}.h2{background:#ff9548}.h3{background:var(--fw)}.lage ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:15px}.lage li b{display:inline-block;min-width:32px;font-size:13px}
 .teil{padding:0 14px 6px}
 #blatt{position:fixed;inset:0;display:grid;place-items:center;background:#070c12b8;padding:16px;overflow:auto;z-index:9}#blatt[hidden]{display:none}
 .karte{width:min(1020px,100%);background:var(--feld);border:1px solid #3b5874;border-radius:12px;padding:clamp(18px,3vw,34px);max-height:100%;overflow:auto}
