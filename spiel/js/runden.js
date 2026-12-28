@@ -1,5 +1,6 @@
 'use strict';
 // Rundenmodus am Einsatzort: Zeit steht, jede Kraft bekommt eine Folge von Schritten, dann laufen alle Pläne gleichzeitig.
+// Gelaufen wird auf Feldern von 1 x 1 m, eine Kraft je Feld, bei Gefahr nur so weit, wie sie in der Runde kommt.
 // Schritte: geh {x,y} | tu {a} | versorg {ziel} | warte | stellung {blick} | loesch
 
 const Runden = {
@@ -11,7 +12,8 @@ const Runden = {
   bereit: p => !(p.plan.length || p.auftrag || p.loescht || p.traegt || p.stellung),
   bewaffnet: s => s.leute.some(a => a.taeter && a.waffe && a.bekannt && !a.gesichert && !a.weg_),
   gefahr(s) { return this.bewaffnet(s) || s.taktisch && !s.sicher || s.suche && !s.leute.some(a => a.taeter && a.gesichert) || s.brennt || s.leute.some(a => a.taeter && a.flucht && !a.gesichert && !a.weg_) || !!s.flags.rennt; },
-  laenge(s) { return this.bewaffnet(s) ? 3 : 5; },
+  laenge(s) { return this.bewaffnet(s) ? 3 : 4; },
+  v: p => TEMPO_ROLLE[p.rolle] * (p.traegt ? .6 : 1),
 
   // ---------- Ablauf ----------
   start(s) {
@@ -19,12 +21,16 @@ const Runden = {
     const l = this.eigene(s); for (const p of l) { p.hakt = false; p.haktT = 0; p.war = this.tutWas(p); }
     r.gefahr = this.gefahr(s) && s.leute.some(a => a.taeter && a.zuSehen && !a.gesichert);
     r.modus = !l.some(p => p.war) ? 'warten' : this.gefahr(s) ? 'runde' : 'ruhig'; r.bis = r.modus === 'runde' ? this.laenge(s) : r.modus === 'ruhig' ? 25 : r.gefahr ? this.laenge(s) : 60;
-    r.nr++; r.t = 0; r.frei = 0; r.grund = ''; r.stopp = null; r.laeuft = true; r.kennt = new Set(s.offen().map(a => a.id));
+    r.nr++; r.t = 0; r.frei = 0; r.grund = ''; r.stopp = null; r.aus = null; r.laeuft = true; r.kennt = new Set(s.offen().map(a => a.id));
   },
   halt(s, grund) { const r = s.runde; if (r.laeuft && !r.stopp) r.stopp = grund; },
-  ende(s, grund) { const r = s.runde; r.laeuft = false; r.grund = grund; r.stopp = null; },
+  // Wer gerade zwischen zwei Feldern ist, läuft noch bis zur nächsten Feldmitte
+  ende(s, grund) { const r = s.runde; r.aus = grund; r.ausT = 0; this.auslaufen(s, 0); },
+  auslaufen(s, dt) { const r = s.runde; r.ausT += dt; if (r.ausT < 1.2 && this.eigene(s).some(p => !p.verletzt && (!s.mitte(p) || s.besetzt(p)))) return; this.einrasten(s); r.laeuft = false; r.grund = r.aus; r.aus = r.stopp = null; },
+  // Nach Echtzeit oder Haken: alle auf die Feldmitte stellen
+  einrasten(s) { s.runde.laeuft = false; for (const p of this.eigene(s)) if (!p.verletzt && (!s.mitte(p) || s.besetzt(p))) { Object.assign(p, s.freieZelle(p.x, p.y, p)); if (!p.auftrag) p.weg = []; } },
   pruefen(s, dt) {
-    const r = s.runde; r.t += dt; if (r.stopp) { this.ende(s, r.stopp); return; }
+    const r = s.runde; r.t += dt; if (r.aus) { this.auslaufen(s, dt); return; } if (r.stopp) { this.ende(s, r.stopp); return; }
     if (r.t >= r.bis) { this.ende(s, r.modus === 'warten' && !r.gefahr ? 'Es ist nichts passiert.' : 'Runde vorbei.'); return; }
     const l = this.eigene(s), neu = s.offen().find(a => a.prio > 0 && !r.kennt.has(a.id));
     if (r.modus === 'warten') { if (neu) this.ende(s, `Neu: ${neu.l}.`); return; }
@@ -37,12 +43,12 @@ const Runden = {
 
   // ---------- Schritte ausführen ----------
   schritt(s, p, dt) {
-    const c = p.plan[0]; if (!c) return; const weiter = () => { p.plan.shift(); p.hakt = false; p.haktT = 0; };
-    if (!c.los && c.art !== 'warte') { p.stellung = false; p.freigabe = false; p.loescht = false; p.auftrag = null; p.weg = []; }
+    const c = p.plan[0]; if (!c || s.runde.aus) return; const weiter = () => { p.plan.shift(); p.hakt = false; p.haktT = 0; };
+    if (!c.los && !c.hin && c.art !== 'warte') { p.stellung = false; p.freigabe = false; p.loescht = false; p.auftrag = null; s.anhalten(p); }
     if (c.art === 'geh') {
       if (c.los && !p.weg.length && Math.hypot(p.x - c.x, p.y - c.y) < .75) { weiter(); return; }
       if (!c.los || !p.weg.length && s.t > (p.nachT || 0)) {
-        c.los = true; p.nachT = s.t + .4; const ok = s.gehe(p, c.x, c.y); if (!ok && !p.weg.length) { p.haktT = (p.haktT || 0) + .4; if (p.haktT > 1.6) p.hakt = true; } else { p.haktT = 0; p.hakt = false; }
+        const erst = !c.los; c.los = true; p.nachT = s.t + .4; const ok = erst && this.folgt(s, p, c) || s.gehe(p, c.x, c.y); if (!ok && !p.weg.length) { p.haktT = (p.haktT || 0) + .4; if (p.haktT > 1.6) p.hakt = true; } else { p.haktT = 0; p.hakt = false; }
       }
     } else if (c.art === 'tu') {
       if (p.auftrag) return; const a = c.a, z = a.ziel;
@@ -52,6 +58,9 @@ const Runden = {
         weiter(); return;
       }
       if (a.fertig) { weiter(); return; }
+      // Erst auf das geplante Feld, solange das Ziel noch dort ist, wo es beim Planen war
+      if (!c.hin) { c.hin = 1; if (c.weg.length && c.zx !== undefined && Math.hypot(s.ortVon(a).x - c.zx, s.ortVon(a).y - c.zy) < .8 && this.folgt(s, p, c)) return; }
+      if (c.hin === 1) { if (p.weg.length && !s.inReich(p, a, s.ortVon(a)) || p.weg.length && c.zx !== undefined && Math.hypot(s.ortVon(a).x - c.zx, s.ortVon(a).y - c.zy) < .8) return; c.hin = 2; }
       if (!a.wenn(s)) { c.wart = (c.wart || 0) + dt; if (c.wart > 2) weiter(); return; }
       c.los = true; s.zuteilen(p, a);
     } else if (c.art === 'versorg') {
@@ -66,25 +75,57 @@ const Runden = {
   // ---------- Planen ----------
   // Türen, die jemand laut Plan öffnet, zählen für die Wegsuche schon als offen
   geplantOffen(s) { const t = new Set(); for (const p of s.team()) { for (const c of p.plan) if (c.a && c.a.tuer && c.a.kurz !== 'Kamera unter der Tür') t.add(c.a.tuer); if (p.auftrag && p.auftrag.a.tuer && p.auftrag.a.kurz !== 'Kamera unter der Tür') t.add(p.auftrag.a.tuer); } return t; },
-  weg(s, p, von, x, y) { const zu = [...this.geplantOffen(s)].filter(t => t.ab); zu.forEach(t => { t.ab = false; }); const r = s.wegSuchen({ x: von.x, y: von.y, rolle: p.rolle }, x, y); zu.forEach(t => { t.ab = true; }); return r; },
+  // Alle erreichbaren Felder mit Laufzeit in Sekunden
+  feld(s, p, von) {
+    const auf = this.geplantOffen(s), schl = [p.id, von.x, von.y, s.t, s.wagen.length, [...auf].map(t => t.id), s.m.tueren.map(t => (t.zu ? 1 : 0) + (t.ab ? 2 : 0)).join('')].join('|'); if (p.feldS === schl) return p.feld;
+    const zu = [...auf].filter(t => t.ab); zu.forEach(t => { t.ab = false; });
+    const b = s.b, h = s.h, v = this.v(p), T = new Float64Array(b * h).fill(Infinity), her = new Int32Array(b * h).fill(-1), start = klemme(Math.floor(von.y), 0, h - 1) * b + klemme(Math.floor(von.x), 0, b - 1), eimer = [[start]]; T[start] = 0;
+    for (let e = 0; e < eimer.length; e++) for (const k of eimer[e] || []) {
+      if (Math.floor(T[k] * 20) !== e) continue; const x = k % b, y = (k / b) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= b || ny >= h || !s.frei(nx, ny)) continue;
+        if (dx && dy && (!s.frei(nx, y) || !s.frei(x, ny) || s.zelle(nx, ny) === 'D' || s.zelle(x, y) === 'D')) continue;
+        const n = ny * b + nx, t = T[k] + (dx && dy ? 1.414 : 1) / v + (s.zelle(nx, ny) === 'D' && s.tuerBei(nx, ny).zu ? .6 : 0) + (s.feuer[n] > .15 ? 8 : 0);
+        if (t < T[n] - 1e-4) { T[n] = t; her[n] = k; const q = Math.max(e, Math.floor(t * 20)); (eimer[q] || (eimer[q] = [])).push(n); }
+      }
+    }
+    zu.forEach(t => { t.ab = true; }); p.feldS = schl; return p.feld = { T, her, start, b };
+  },
+  pfad(F, k) { const w = []; for (; k !== F.start && k >= 0; k = F.her[k]) w.push({ x: k % F.b + .5, y: ((k / F.b) | 0) + .5 }); return w.reverse(); },
+  // Der geplante Weg gilt, solange er noch frei ist
+  folgt(s, p, c) { if (!c.weg || !c.weg.length || Math.max(Math.abs(c.weg[0].x - p.x), Math.abs(c.weg[0].y - p.y)) > 1.1 || !c.weg.every(q => s.frei(q.x, q.y))) return false; p.weg = c.weg.map(q => ({ ...q })); return true; },
+  // Felder, auf denen am Ende schon jemand steht
+  belegt(s, p) { const v = new Set(); for (const q of s.leute) { if (q === p || q.weg_ || q.zustand === 'im Wagen' || !q.einheit && !q.bekannt) continue; const o = q.einheit && !q.auto ? this.endOrt(q) : !q.einheit && !q.zuSehen && q.lx !== undefined ? { x: q.lx, y: q.ly } : q; v.add(Math.floor(o.y) * s.b + Math.floor(o.x)); if (q.einheit && s.runde.laeuft) { const z = q.weg[q.weg.length - 1] || q; v.add(Math.floor(z.y) * s.b + Math.floor(z.x)); } } return v; },
+  // Restzeit der laufenden Runde nach allen geplanten Schritten. Nach einem Zeichen beginnt eine volle Reichweite.
+  rest(s, p) {
+    let t = this.laenge(s); const v = this.v(p), lang = (von, w) => { let d = 0; for (const q of w) { d += Math.hypot(q.x - von.x, q.y - von.y); von = q; } return d / v; }; let o = p;
+    for (const c of p.plan) { if (c.art === 'warte') { t = this.laenge(s); continue; } if (c.art === 'versorg' || c.art === 'loesch') return 0; t -= c.los || c.hin ? lang(p, p.weg) : lang(o, c.weg || []); if (c.a) t -= c.los && p.auftrag ? p.auftrag.rest : c.a.dauer; if (c.x !== undefined) o = c; }
+    return Math.max(0, t);
+  },
+  reichweite(s, p) { return this.gefahr(s) ? this.rest(s, p) : Infinity; },
   endOrt(p) { for (let i = p.plan.length - 1; i >= 0; i--) if (p.plan[i].x !== undefined) return { x: p.plan[i].x, y: p.plan[i].y }; return { x: p.x, y: p.y }; },
-  gehen(s, p, x, y) {
-    // Nicht aufeinander stellen: daneben ausweichen, wenn dort schon jemand steht oder hin will
-    const belegt = (a, b) => this.eigene(s).some(q => { if (q === p) return false; const o = this.endOrt(q); return Math.hypot(o.x - a, o.y - b) < .7; });
-    if (belegt(x, y)) for (const [i, j] of [[.9, 0], [-.9, 0], [0, .9], [0, -.9], [.9, .9], [-.9, .9]]) if (s.frei(x + i, y + j) && !belegt(x + i, y + j) && s.linie({ x, y }, { x: x + i, y: y + j })) { x += i; y += j; break; }
-    const r = this.weg(s, p, this.endOrt(p), x, y); if (!r.ok || !r.w.length) return r.ok; const z = r.w[r.w.length - 1];
-    p.plan.push({ art: 'geh', x: z.x, y: z.y, weg: r.w }); return true;
+  // Gründe: null = geht, sonst warum nicht
+  pruefeFeld(s, p, x, y) {
+    if (x < 0 || y < 0 || x >= s.b || y >= s.h) return 'weg'; const F = this.feld(s, p, this.endOrt(p)), k = Math.floor(y) * s.b + Math.floor(x); if (!isFinite(F.T[k])) return 'weg'; if (this.belegt(s, p).has(k)) return 'voll'; return F.T[k] > this.reichweite(s, p) + .01 ? 'weit' : null;
   },
-  tun(s, p, a) {
-    const c = this.zuZiel(s, p, s.ortVon(a), a.r); if (!c) return false; p.plan.push({ art: 'tu', a, ...c }); return true;
+  // lang: auch über mehrere Runden
+  gehen(s, p, x, y, lang) {
+    const nein = this.pruefeFeld(s, p, x, y); if (nein && !(lang && nein === 'weit')) return false; const F = this.feld(s, p, this.endOrt(p)), w = this.pfad(F, Math.floor(y) * s.b + Math.floor(x)); if (!w.length) return true;
+    const z = w[w.length - 1]; p.plan.push({ art: 'geh', x: z.x, y: z.y, weg: w }); return true;
   },
-  versorgen(s, p, z) { const c = this.zuZiel(s, p, z, 1.4); if (!c) return false; p.plan.push({ art: 'versorg', ziel: z, ...c }); return true; },
-  zuZiel(s, p, ziel, reich) {
-    const z = ziel.rolle && !ziel.einheit && !ziel.zuSehen && ziel.lx !== undefined ? { x: ziel.lx, y: ziel.ly } : ziel, von = this.endOrt(p), da = q => abst(q, z) <= reich && (reich <= 1.6 || s.linie(q, z));
-    if (da(von)) return { x: von.x, y: von.y, weg: [] };
-    const w = this.weg(s, p, von, z.x, z.y).w, i = w.findIndex(da); if (i >= 0) { const k = w.slice(0, i + 1); return { x: k[i].x, y: k[i].y, weg: k }; }
-    const l = w[w.length - 1] || von; return abst(l, z) <= reich + .6 ? { x: l.x, y: l.y, weg: w } : null;
+  tun(s, p, a) { const c = this.zuZiel(s, p, s.ortVon(a), a.r); if (!c) return false; p.plan.push({ art: 'tu', a, ...c }); return true; },
+  versorgen(s, p, z) { const c = this.zuZiel(s, p, z, 1.5); if (!c) return false; p.plan.push({ art: 'versorg', ziel: z, ...c }); return true; },
+  zuZiel(s, p, ziel, reich) { const z = ziel.rolle && !ziel.einheit && !ziel.zuSehen && ziel.lx !== undefined ? { x: ziel.lx, y: ziel.ly } : { x: ziel.x, y: ziel.y }, c = this.platz(s, p, z, reich, this.endOrt(p)); return c && { ...c, zx: z.x, zy: z.y }; },
+  // Nächstes freies Feld, von dem aus das Ziel in Reichweite ist
+  platz(s, p, z, reich, von) {
+    const F = this.feld(s, p, von), voll = this.belegt(s, p); let best = -1, bt = 1e9; const R = Math.ceil(reich);
+    for (let y = Math.max(0, Math.floor(z.y) - R); y <= Math.min(s.h - 1, Math.floor(z.y) + R); y++) for (let x = Math.max(0, Math.floor(z.x) - R); x <= Math.min(s.b - 1, Math.floor(z.x) + R); x++) {
+      const k = y * s.b + x, q = { x: x + .5, y: y + .5 }; if (F.T[k] >= bt || voll.has(k) || abst(q, z) > reich || reich > 1.6 && !s.linie(q, z)) continue; bt = F.T[k]; best = k;
+    }
+    if (best < 0) return null; return { x: best % s.b + .5, y: ((best / s.b) | 0) + .5, weg: this.pfad(F, best), zeit: bt };
   },
+  // Wie viele Runden eine Aufgabe braucht
+  runden(s, p, a) { if (!this.gefahr(s)) return 1; const c = this.zuZiel(s, p, s.ortVon(a), a.r); return c ? Math.max(1, Math.ceil((c.zeit + a.dauer - this.rest(s, p)) / this.laenge(s)) + 1) : 1; },
   zurueck(p) { if (p.plan.length) { const c = p.plan.pop(); if (c.los) { p.auftrag = null; p.weg = []; } } else this.leeren(p); },
   leeren(p) { p.plan = []; p.auftrag = null; p.weg = []; p.loescht = false; p.hakt = false; },
   name: c => ({ geh: 'Gehen', warte: 'Auf Zeichen warten', stellung: 'In Stellung', loesch: 'Löschen', versorg: 'Versorgen' })[c.art] || c.a.kurz,
@@ -92,12 +133,12 @@ const Runden = {
 
   // Linie, Halte und der Ort am Ende der Runde, für das Bild
   vorschau(s, p) {
-    const pu = [{ x: p.x, y: p.y }], marken = []; let t = this.laenge(s), geist = null; const v = TEMPO_ROLLE[p.rolle] * (p.traegt ? .6 : 1);
-    const strecke = w => { for (const q of w) { const a = pu[pu.length - 1], d = Math.hypot(q.x - a.x, q.y - a.y) / v; if (!geist) { if (d > t) geist = { x: a.x + (q.x - a.x) * t / d, y: a.y + (q.y - a.y) * t / d, i: pu.length, w: Math.atan2(q.y - a.y, q.x - a.x) }; else t -= d; } pu.push({ x: q.x, y: q.y }); } };
+    const pu = [{ x: p.x, y: p.y }], marken = [], striche = []; let ges = 0; let t = this.laenge(s), geist = null; const v = TEMPO_ROLLE[p.rolle] * (p.traegt ? .6 : 1);
+    const strecke = w => { for (const q of w) { const a = pu[pu.length - 1], d = Math.hypot(q.x - a.x, q.y - a.y) / v; for (let k = Math.ceil(ges + 1e-6); k <= ges + d; k++) { const f = (k - ges) / d; striche.push({ x: a.x + (q.x - a.x) * f, y: a.y + (q.y - a.y) * f, w: Math.atan2(q.y - a.y, q.x - a.x) }); } ges += d; if (!geist) { if (d > t) geist = { x: a.x + (q.x - a.x) * t / d, y: a.y + (q.y - a.y) * t / d, i: pu.length, w: Math.atan2(q.y - a.y, q.x - a.x) }; else t -= d; } pu.push({ x: q.x, y: q.y }); } };
     for (const c of p.plan) {
-      strecke(c.los && p.weg.length ? p.weg : c.los ? [] : c.weg || []); const o = pu[pu.length - 1]; marken.push({ x: o.x, y: o.y, c });
+      strecke(c.los || c.hin ? p.weg : c.weg || []); const o = pu[pu.length - 1]; marken.push({ x: o.x, y: o.y, c });
       if (!geist) { const d = c.art === 'warte' ? 1e9 : c.art === 'versorg' ? 1e9 : c.a ? (p.auftrag && c.los ? p.auftrag.rest : c.a.dauer) : 0; if (d >= t) geist = { x: o.x, y: o.y, i: pu.length, w: null }; else t -= d; }
     }
-    return { pu, marken, geist };
+    return { pu, marken, geist, striche };
   },
 };

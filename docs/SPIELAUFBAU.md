@@ -222,6 +222,9 @@ Nur Text, keine Stimmen. Texte erscheinen Wort für Wort, mit Hintergrundgeräus
 2. **Ausführen:** Alle Pläne laufen gleichzeitig ab.
 3. **Anhalten:** Bei Gefahr nach 3 bis 5 Sekunden, bei ruhiger Lage erst, wenn jemand fertig ist. Passiert etwas Wichtiges, hält das Spiel sofort an und sagt warum. Angefangene Pläne bleiben bestehen.
 
+* **Raster:** Der Boden besteht aus Feldern von 1 x 1 m. Kräfte stehen immer mittig auf einem Feld, höchstens eine je Feld. Wände, Möbel und Fahrzeuge sperren Felder.
+* **Reichweite:** Die blauen Felder sind in dieser Runde erreichbar. Umwege, Türen und Feuer kosten Zeit, wer jemanden trägt, kommt weniger weit. Jeder geplante Schritt verkleinert den Rest, nach „Auf Zeichen warten“ beginnt eine volle Reichweite. Ohne Gefahr ist jedes Feld erlaubt.
+* **Weite Ziele:** Tür oder Person dürfen weiter weg sein, das Menü zeigt dann die Zahl der Runden. Gelbe Striche auf dem Weg markieren jede Sekunde.
 * **Auf Zeichen warten:** Alle Wartenden gehen im selben Moment los, sobald jeder bereit ist. So klappen zwei Türen gleichzeitig.
 * **Aussichten:** Neben riskanten Aktionen steht die Chance in Prozent. Sie steigt mit jeder Kraft, die mitmacht.
 * **Vorschau:** Die Linie zeigt den Weg, der Ring den Ort am Ende der Runde.

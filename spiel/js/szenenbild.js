@@ -58,7 +58,7 @@ const Szenenbild = {
   figur(g, a, t) {
     const k = a.klein ? .72 : 1, r = a.rolle, liegt = a.zustand === 'liegt';
     const F = { pol: ['#1d3f77', '#132a50', '#e8c79f'], sek: ['#2b3038', '#14171b', '#3a4049'], psch: ['#4d5340', '#2c3024', '#5b624c'], rd: ['#d8392e', '#f1ede2', '#e8c79f'], na: ['#f08a1f', '#fff3d9', '#e8c79f'], fw: ['#23262d', '#d9c43a', '#d8d3b8'] }[r] || [a.farbe, a.farbe, '#e8c79f'];
-    g.save(); g.translate(a.x, a.y); g.rotate(a.blick + Math.PI / 2); g.scale(1.6 * k, 1.6 * k);
+    g.save(); g.translate(a.x, a.y); g.rotate(a.blick + Math.PI / 2); g.scale(1.28 * k, 1.28 * k);
     if (liegt) { g.fillStyle = F[1]; g.beginPath(); g.roundRect(-.2, .1, .4, .85, .1); g.fill(); }
     else if (a.weg.length) { const s = Math.sin(t * 11 + a.id) * .18; g.fillStyle = '#17191c'; g.beginPath(); g.ellipse(-.15, s, .09, .16, 0, 0, 7); g.ellipse(.15, -s, .09, .16, 0, 0, 7); g.fill(); }
     // Arme
@@ -82,6 +82,24 @@ const Szenenbild = {
     const d = this.nd.data, a = this.alpha; for (let i = 0; i < B * H; i++) { const z = s.sichtbar[i] ? 0 : s.gesehen[i] ? .56 : 1; a[i] += (z - a[i]) * .3; const k = i * 4; d[k] = 7; d[k + 1] = 12; d[k + 2] = 18; d[k + 3] = a[i] * 252; }
     this.nb.putImageData(this.nd, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(this.nebel, x0, y0, s.b * this.z, s.h * this.z);
   },
+  // Felder auf allem, was begehbar ist
+  raster(g, s) {
+    const schl = s.wagen.length + '|' + s.wagen.map(w => w.zx).join(); if (this.rasterS !== s || this.rasterK !== schl) { this.rasterS = s; this.rasterK = schl; const p = this.rasterP = new Path2D(); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.b; x++) if (s.frei(x, y) || s.zelle(x, y) === 'D') p.rect(x + .04, y + .04, .92, .92); }
+    g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = .035; g.stroke(this.rasterP);
+  },
+  // Reichweite der gewählten Kraft und das Feld unter der Maus
+  reichweite(g, s) {
+    const w = [...UI.wahl].filter(a => !a.verletzt), p = w.length === 1 ? w[0] : null; if (!p || !Runden.eigene(s).includes(p)) return; const l = p.plan[p.plan.length - 1]; if (l && l.art === 'stellung' || p.stellung && !p.plan.length) return;
+    const weit = Runden.reichweite(s, p), F = Runden.feld(s, p, Runden.endOrt(p));
+    if (isFinite(weit)) {
+      const voll = Runden.belegt(s, p), innen = (x, y) => x >= 0 && y >= 0 && x < s.b && y < s.h && F.T[y * s.b + x] <= weit + .01; g.fillStyle = 'rgba(86,170,255,.27)';
+      for (let y = 0; y < s.h; y++) for (let x = 0; x < s.b; x++) if (innen(x, y) && !voll.has(y * s.b + x)) g.fillRect(x + .05, y + .05, .9, .9);
+      g.strokeStyle = '#7fc0ff'; g.lineWidth = .09; g.beginPath(); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.b; x++) if (innen(x, y)) { if (!innen(x - 1, y)) { g.moveTo(x, y); g.lineTo(x, y + 1); } if (!innen(x + 1, y)) { g.moveTo(x + 1, y); g.lineTo(x + 1, y + 1); } if (!innen(x, y - 1)) { g.moveTo(x, y); g.lineTo(x + 1, y); } if (!innen(x, y + 1)) { g.moveTo(x, y + 1); g.lineTo(x + 1, y + 1); } } g.stroke();
+    }
+    const z = UI.zelle; if (!z || !$('menue').hidden) return; const x = Math.floor(z.x), y = Math.floor(z.y); if (x < 0 || y < 0 || x >= s.b || y >= s.h || !s.frei(x, y)) return; const nein = Runden.pruefeFeld(s, p, x, y);
+    if (!nein) { g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = .08; g.beginPath(); const o = Runden.endOrt(p); g.moveTo(o.x, o.y); for (const q of Runden.pfad(F, y * s.b + x)) g.lineTo(q.x, q.y); g.stroke(); }
+    g.strokeStyle = nein ? '#ff5a48' : '#ffffff'; g.lineWidth = .1; g.strokeRect(x + .05, y + .05, .9, .9);
+  },
   // Geplante Wege: voll bis zum Rundenende, danach gestrichelt. Der Ring zeigt, wo jemand am Rundenende steht.
   plaene(g, s, zeig) {
     const steht = !s.runde.laeuft; g.lineJoin = g.lineCap = 'round'; this.schilder = [];
@@ -89,6 +107,7 @@ const Szenenbild = {
       if (!p.plan.length) continue; const an = zeig.has(p), f = an ? '#ffffff' : FARBE[p.einheit.org], v = Runden.vorschau(s, p); g.globalAlpha = an ? 1 : .6; g.strokeStyle = g.fillStyle = f; g.lineWidth = an ? .14 : .1;
       const n = v.geist ? v.geist.i : v.pu.length; g.beginPath(); g.moveTo(v.pu[0].x, v.pu[0].y); for (let i = 1; i < n; i++) g.lineTo(v.pu[i].x, v.pu[i].y); if (v.geist) g.lineTo(v.geist.x, v.geist.y); g.stroke();
       if (v.geist && n < v.pu.length) { g.setLineDash([.16, .36]); g.beginPath(); g.moveTo(v.geist.x, v.geist.y); for (let i = n; i < v.pu.length; i++) g.lineTo(v.pu[i].x, v.pu[i].y); g.stroke(); g.setLineDash([]); }
+      if (an) { g.strokeStyle = '#ffd84d'; g.lineWidth = .1; for (const q of v.striche) { const c = Math.cos(q.w + Math.PI / 2) * .24, d = Math.sin(q.w + Math.PI / 2) * .24; g.beginPath(); g.moveTo(q.x - c, q.y - d); g.lineTo(q.x + c, q.y + d); g.stroke(); } g.strokeStyle = f; g.lineWidth = .14; }
       for (const m of v.marken) { if (m.c.art === 'geh') { g.beginPath(); g.arc(m.x, m.y, .17, 0, 7); g.fill(); } else this.schilder.push([m, f, an]); if (m.c.art === 'stellung' && m.c.blick !== undefined) { g.lineWidth = .06; g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x + Math.cos(m.c.blick) * 6, m.y + Math.sin(m.c.blick) * 6); g.stroke(); g.lineWidth = an ? .14 : .1; } }
       if (steht && v.geist && Math.hypot(v.geist.x - p.x, v.geist.y - p.y) > .5) { g.lineWidth = .09; g.beginPath(); g.arc(v.geist.x, v.geist.y, .5, 0, 7); g.stroke(); }
     }
@@ -101,6 +120,7 @@ const Szenenbild = {
     const [x0, y0] = this.px(0, 0, b, h); g.drawImage(this.basis, x0, y0, s.b * z, s.h * z);
     const W = () => g.setTransform(z * dpr, 0, 0, z * dpr, x0 * dpr, y0 * dpr), P = () => g.setTransform(dpr, 0, 0, dpr, 0, 0);
     W();
+    if (Runden.an(s.e)) this.raster(g, s);
     // Türen
     for (const d of s.m.tueren) { const quer = s.zelle(d.x - .5, d.y + .5) === '#' || s.zelle(d.x + 1.5, d.y + .5) === '#'; g.fillStyle = d.ab ? '#8c3b2e' : '#8a5a2c'; if (d.zu) quer ? g.fillRect(d.x, d.y + .36, 1, .28) : g.fillRect(d.x + .36, d.y, .28, 1); else { quer ? g.fillRect(d.x, d.y + .4, .18, .95) : g.fillRect(d.x + .4, d.y, .95, .18); } }
     // Feuer und Rauch
@@ -116,10 +136,11 @@ const Szenenbild = {
     g.setLineDash([.3, .25]); g.lineWidth = .08; g.strokeStyle = '#ffffffaa'; const plan = Runden.an(s.e); for (const a of zeig) if (!plan && a.weg && a.weg.length) { g.beginPath(); g.moveTo(a.x, a.y); for (const q of a.weg) g.lineTo(q.x, q.y); g.stroke(); } g.setLineDash([]);
     for (const a of s.leute) if (!a.einheit && a.zuSehen && !a.weg_) this.figur(g, a, t);
     P(); this.nebelZeichnen(g, x0, y0); W();
+    if (Runden.steht(s.e)) this.reichweite(g, s);
     // Eigene Kräfte liegen über dem Nebel
     for (const a of s.leute) if (a.einheit && a.zustand !== 'im Wagen' && !a.weg_) {
       if (a.rolle === 'psch' && a.stellung) { g.fillStyle = a.freigabe ? 'rgba(255,90,72,.16)' : 'rgba(255,255,255,.09)'; g.beginPath(); g.moveTo(a.x, a.y); g.arc(a.x, a.y, 42, a.blick - .42, a.blick + .42); g.fill(); g.strokeStyle = a.freigabe ? '#ff5a48' : '#ffffff66'; g.lineWidth = .05; g.beginPath(); g.moveTo(a.x, a.y); const l = s.strahl(a, a.blick); g.lineTo(a.x + Math.cos(a.blick) * l, a.y + Math.sin(a.blick) * l); g.stroke(); if (l < 42) { g.fillStyle = a.hatZiel ? '#58c779' : '#ffffff'; g.beginPath(); g.arc(a.x + Math.cos(a.blick) * l, a.y + Math.sin(a.blick) * l, .16, 0, 7); g.fill(); } }
-      if (zeig.has(a)) { g.strokeStyle = '#ffffff'; g.lineWidth = .1; g.beginPath(); g.arc(a.x, a.y, .78, 0, 7); g.stroke(); }
+      if (zeig.has(a)) { g.strokeStyle = '#ffffff'; g.lineWidth = .1; g.beginPath(); g.arc(a.x, a.y, .62, 0, 7); g.stroke(); }
       this.figur(g, a, t);
     }
     if (plan) this.plaene(g, s, zeig);

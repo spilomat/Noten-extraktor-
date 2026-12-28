@@ -22,7 +22,7 @@ Stand: **erster spielbarer Prototyp**.
 | Pfeiltasten | | Ausschnitt verschieben |
 | Esc | | Auswahl aufheben, dann zurück zur Stadt |
 
-Am Einsatzort wird in Runden gespielt: Die Zeit steht, du planst jede Kraft einzeln, dann laufen alle Pläne gleichzeitig. Oben lässt sich auf Echtzeit umschalten.
+Am Einsatzort wird in Runden gespielt: Die Zeit steht, du planst jede Kraft einzeln, dann laufen alle Pläne gleichzeitig. Der Boden ist in Felder von 1 x 1 m geteilt, auf jedem Feld steht höchstens eine Kraft. Blau markiert ist, wie weit die gewählte Kraft in dieser Runde kommt. Oben lässt sich auf Echtzeit umschalten.
 
 ## Aufbau
 

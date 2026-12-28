@@ -93,10 +93,10 @@ const Spiel = {
   },
 
   // ---------- Rein und raus ----------
-  rein(e, selbst) { if (!e || !e.szene || e.phase === 'fertig') return; S.drin = e; e.begonnen = true; e.betreten = true; S.gewaehlt = e; if (selbst) this.haken(e, false); Szenenbild.start(e.szene); UI.wahl.clear(); const s = e.szene; s.runde.laeuft = false; if (Runden.an(e) && !Runden.eigene(s).length) Runden.start(s); },
+  rein(e, selbst) { if (!e || !e.szene || e.phase === 'fertig') return; S.drin = e; e.begonnen = true; e.betreten = true; S.gewaehlt = e; if (selbst) this.haken(e, false); Szenenbild.start(e.szene); UI.wahl.clear(); const s = e.szene; if (!e.haken && !S.echtzeit) Runden.einrasten(s); else s.runde.laeuft = false; if (Runden.an(e) && !Runden.eigene(s).length) Runden.start(s); },
   raus() { const e = S.drin; if (!e) return; S.drin = null; UI.menueZu(); if (e.phase === 'fertig') S.gewaehlt = null; Stadtbild.sicht.x = e.x; Stadtbild.sicht.y = e.y; Stadtbild.sicht.z = Math.min(Stadtbild.sicht.z, .12); Stadtbild.alt = true; },
-  haken(e, an) { e.haken = an; if (an) e.warHaken = true; if (e.szene) for (const a of e.szene.leute) if (a.einheit) { a.auto = an || a.einheit.haken; if (a.auto) a.plan = []; } },
-  hakenEinheit(u, an) { u.haken = an; if (u.einsatz && u.einsatz.szene) for (const a of u.einsatz.szene.leute) if (a.einheit === u) { a.auto = an || u.einsatz.haken; if (a.auto) a.plan = []; } },
+  haken(e, an) { e.haken = an; if (an) e.warHaken = true; if (e.szene) for (const a of e.szene.leute) if (a.einheit) { a.auto = an || a.einheit.haken; if (a.auto) a.plan = []; } if (!an && Runden.an(e)) Runden.einrasten(e.szene); },
+  hakenEinheit(u, an) { u.haken = an; if (u.einsatz && u.einsatz.szene) for (const a of u.einsatz.szene.leute) if (a.einheit === u) { a.auto = an || u.einsatz.haken; if (a.auto) a.plan = []; } if (!an && Runden.an(u.einsatz)) Runden.einrasten(u.einsatz.szene); },
 
   // ---------- Uhren ----------
   ruhe() { return !S.drin && !S.einsaetze.some(e => e.phase !== 'fertig') && !S.einheiten.some(u => u.status === 7) && !S.melder.some(m => m.art === 'angebot'); },
