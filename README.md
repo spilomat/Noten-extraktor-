@@ -12,13 +12,17 @@ Stand: **erster spielbarer Prototyp**.
 
 | | Stadt | Einsatz |
 |---|---|---|
-| Linke Maustaste | Einsatz oder Einheit wählen, Karte ziehen | Kraft wählen, dann Ziel, Tür oder Person anklicken. Rahmen ziehen wählt mehrere |
+| Linke Maustaste | Einsatz oder Einheit wählen, Karte ziehen | Kraft wählen, dann Schritt für Schritt Boden, Tür oder Person anklicken |
+| Rechte Maustaste | | Letzten Schritt zurücknehmen, gezogen verschiebt sie das Bild |
+| Tab | | Nächste Kraft ohne Auftrag |
 | Mausrad | Zoomen, ganz nah am Einsatz geht es hinein | Zoomen, ganz raus führt zurück zur Stadt |
-| Leertaste | Pause | Pause |
+| Leertaste | Pause | Runde ausführen, während der Runde anhalten |
 | 1 und 2 | Tempo | Tempo |
 | A | | Alle Kräfte wählen |
 | Pfeiltasten | | Ausschnitt verschieben |
 | Esc | | Auswahl aufheben, dann zurück zur Stadt |
+
+Am Einsatzort wird in Runden gespielt: Die Zeit steht, du planst jede Kraft einzeln, dann laufen alle Pläne gleichzeitig. Oben lässt sich auf Echtzeit umschalten.
 
 ## Aufbau
 

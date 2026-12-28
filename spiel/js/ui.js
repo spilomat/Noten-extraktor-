@@ -11,11 +11,11 @@ const UI = {
   // ---------- Kopfzeile ----------
   oben() {
     const d = S.drin, t = S.tempo, ruhe = S.phase === 'dienst' && Spiel.ruhe() && t;
-    return `<div class="uhr ${d ? '' : 'an'}"><small>Stadt</small><b>${uhrzeit(S.uhr)}</b><small>${d ? (S.stadtAus ? 'steht' : '10 %') : ruhe ? 'läuft vor' : ''}</small></div>
-    ${d ? `<div class="uhr an"><small>Einsatz</small><b>${mmss(d.szene.t)}</b></div>` : ''}
-    <div class="tempo" role="group" aria-label="Tempo">${[['Pause', 0], ['1x', 1], ['2x', 2]].map(([n, v]) => `<button data-a="tempo:${v}" class="${t === v ? 'an' : ''}">${n}</button>`).join('')}</div>
-    ${d ? `<button data-a="stadtaus">Stadt ${S.stadtAus ? 'kriechen lassen' : 'ganz anhalten'}</button>` : ''}
-    <span class="platz"></span><span>Schicht <b>${S.schicht}</b></span><span>Ruf <b>${Math.round(S.ruf)}</b></span><b>${euro(S.geld)}</b><button data-a="ton">Ton ${Ton.an ? 'an' : 'aus'}</button>`;
+    return `<div class="uhr ${d ? '' : 'an'}"><small>Stadt</small><b>${uhrzeit(S.uhr)}</b><small>${d ? (S.stadtAus || Runden.steht(d) ? 'steht' : '10 %') : ruhe ? 'läuft vor' : ''}</small></div>
+    ${d ? `<div class="uhr an"><small>Einsatz</small><b>${mmss(d.szene.t)}</b>${Runden.steht(d) ? '<small>steht</small>' : ''}</div>` : ''}
+    <div class="tempo" role="group" aria-label="Tempo">${(Runden.an(d) ? [['1x', 1], ['2x', 2]] : [['Pause', 0], ['1x', 1], ['2x', 2]]).map(([n, v]) => `<button data-a="tempo:${v}" class="${t === v ? 'an' : ''}">${n}</button>`).join('')}</div>
+    ${d ? `<button data-a="echtzeit">${S.echtzeit ? 'In Runden spielen' : 'In Echtzeit spielen'}</button><button data-a="stadtaus">Stadt ${S.stadtAus ? 'kriechen lassen' : 'ganz anhalten'}</button>` : ''}
+    <span class="platz"></span><span class="kasse">Schicht <b>${S.schicht}</b></span><span class="kasse">Ruf <b>${Math.round(S.ruf)}</b></span><b class="kasse">${euro(S.geld)}</b><button data-a="ton">Ton ${Ton.an ? 'an' : 'aus'}</button>`;
   },
 
   // ---------- Links ----------
@@ -27,7 +27,7 @@ const UI = {
     const s = e.szene; let h = '<h2>Kräfte vor Ort</h2>';
     for (const w of s.wagen) {
       const u = w.einheit, l = s.leute.filter(a => a.einheit === u && !a.weg_);
-      h += `<div class="teamkopf">${this.symbol(u)}<span>${u.name}</span></div><div class="team">${l.map(a => `<button data-a="kraft:${a.id}" class="${this.wahl.has(a) ? 'an' : ''}"><span>${a.name}</span><small>${a.verletzt ? 'verletzt' : a.zustand === 'im Wagen' ? 'steigt aus' : a.auftrag ? esc(a.auftrag.a.kurz) : a.loescht ? 'löscht' : a.stellung ? (a.freigabe ? 'Schuss frei' : 'in Stellung') : a.weg.length ? 'unterwegs' : ROLLE[a.rolle].n}</small></button>`).join('')}</div>
+      h += `<div class="teamkopf">${this.symbol(u)}<span>${u.name}</span></div><div class="team">${l.map(a => `<button data-a="kraft:${a.id}" class="${this.wahl.has(a) ? 'an' : ''}"><span>${a.name}</span><small>${a.verletzt ? 'verletzt' : a.zustand === 'im Wagen' ? 'steigt aus' : a.plan.length ? esc((a.hakt ? 'Weg versperrt: ' : '') + Runden.text(a)) : a.auftrag ? esc(a.auftrag.a.kurz) : a.loescht ? 'löscht' : a.stellung ? (a.freigabe ? 'Schuss frei' : 'in Stellung') : a.weg.length ? 'unterwegs' : ROLLE[a.rolle].n}</small></button>`).join('')}</div>
       <div class="teil"><label class="haken"><input type="checkbox" data-a="hakenu:${u.id}" ${u.haken || e.haken ? 'checked' : ''} ${e.haken ? 'disabled' : ''}>Entscheidet selbst</label></div>`;
     }
     const an = e.einheiten.filter(u => u.status === 3); if (an.length) h += '<h2>Im Anmarsch</h2><div class="liste">' + an.map(u => `<button data-a="nix" disabled>${this.symbol(u)}<span>${u.name}<small>noch ${mmss(Spiel.eta(u, e) / 10)}</small></span><i class="st s3">3</i></button>`).join('') + '</div>';
@@ -71,7 +71,7 @@ const UI = {
     const s = e.szene; let h = `<h2>${e.T.n}</h2><div class="innen"><small>${esc(e.strasse)}, ${e.teil}</small>`;
     h += `<label class="haken"><input type="checkbox" data-a="haken:${e.id}" ${e.haken ? 'checked' : ''}>Einheiten entscheiden selbst</label>` + this.nachfragen(e);
     const auf = s.offen().filter(a => a.prio > 0), tun = new Map(s.leute.filter(a => a.auftrag).map(a => [a.auftrag.a, a]));
-    h += `<h3>Aufgaben</h3>`; h += auf.length ? `<div class="knoepfe">${auf.map(a => { const w = tun.get(a), kann = a.rolle.some(r => s.hat(r)); return `<button data-a="aufgabe:${a.id}" ${kann ? '' : 'disabled'} class="${w ? 'an' : ''}">${esc(a.l)}<br><small>${w ? w.name + ' ist dran' : kann ? a.rolle.filter(r => s.hat(r)).map(r => ROLLE[r].n).join(', ') : 'braucht ' + ROLLE[a.rolle[0]].n}</small></button>`; }).join('')}</div>` : `<p><small>${s.suche ? 'Räume durchsuchen. Kräfte anklicken, dann Ziel anklicken.' : 'Gerade nichts zu tun. Umsehen oder auf Kräfte warten.'}</small></p>`;
+    h += `<h3>Aufgaben</h3>`; h += auf.length ? `<div class="knoepfe">${auf.map(a => { const w = tun.get(a) || s.leute.find(p => p.plan && p.plan.some(c => c.a === a || c.art === 'versorg' && c.ziel === a.ziel && a.rolle.includes(p.rolle))), kann = a.rolle.some(r => s.hat(r)); return `<button data-a="aufgabe:${a.id}" ${kann ? '' : 'disabled'} class="${w ? 'an' : ''}">${esc(a.l)}<br><small>${w ? w.name + (w.auftrag && w.auftrag.a === a ? ' ist dran' : ' eingeplant') : kann ? a.rolle.filter(r => s.hat(r)).map(r => ROLLE[r].n).join(', ') : 'braucht ' + ROLLE[a.rolle[0]].n}</small></button>`; }).join('')}</div>` : `<p><small>${s.suche ? 'Räume durchsuchen: Kraft anklicken, dann den Raum anklicken.' : 'Gerade nichts zu tun. Umsehen oder auf Kräfte warten.'}</small></p>`;
     if (s.brennt && s.flags.schlauch) h += '<button data-a="loeschen">Alle Feuerwehrkräfte: löschen</button>';
     h += `<h3>Funk</h3><div class="funk">${s.funk.slice(-9).reverse().map(f => `<p><b>${esc(f.wer)}</b> ${esc(f.text)}</p>`).join('')}</div></div>`; return h;
   },
@@ -96,11 +96,30 @@ const UI = {
     const r = e.erg; return `<div class="${r.q >= .7 ? 'gut' : 'warn'}"><h3 style="margin-top:0">${r.q >= 1 ? 'Stark gelöst' : r.q >= .7 ? 'Einsatz beendet' : 'Das lief nicht gut'}</h3><p>${esc(e.v.w)}${e.v.vz ? `<br><small>Vorzeichen: ${esc(e.v.vz)}</small>` : ''}</p>${r.noten.map(([d, t]) => `<div class="${d >= 0 ? 'plus' : 'minus'}">${esc(t)}</div>`).join('')}<div class="zahlen"><span><b>${euro(r.geld)}</b><small>Verdienst</small></span><span><b>${Math.round(r.q * 100)} %</b><small>Qualität</small></span><span><b>${r.an.toFixed(0)} min</b><small>Anfahrt</small></span></div><button class="haupt" data-a="raus">Zurück zur Stadt</button></div>`;
   },
   leiste() {
-    const w = [...this.wahl]; if (!S.drin || S.drin.phase === 'fertig' || !w.length) return ''; const p = w.length === 1 && w[0].rolle === 'psch' ? w[0] : null;
+    const w = [...this.wahl]; if (!S.drin || S.drin.phase === 'fertig' || !w.length) return ''; if (Runden.an(S.drin)) return S.drin.szene.runde.laeuft ? '' : this.planLeiste(w); const p = w.length === 1 && w[0].rolle === 'psch' ? w[0] : null;
     let h = `<span>${w.length === 1 ? `${w[0].name}, ${ROLLE[w[0].rolle].n}` : w.length + ' Kräfte gewählt'}</span>`;
     if (p) h += p.stellung ? `<span>${p.hatZiel ? 'Täter im Visier' : this.verdeckt(p) ? 'Wand im Weg. Such einen Platz mit Blick durchs Fenster.' : 'Kein Ziel. Klick dreht den Blick.'}</span><button data-a="verlegen">Stellung verlassen</button><button data-a="freigabe" class="${p.freigabe ? 'an' : ''}">${p.freigabe ? 'Freigabe zurücknehmen' : 'Schuss freigeben'}</button>` : '<button data-a="stellung">Hier in Stellung gehen</button>';
     return h + '<button data-a="stopp">Halt</button>';
   },
+  // Planen: die gewählte Kraft mit ihren Schritten
+  planLeiste(w) {
+    const s = S.drin.szene, p = w.length === 1 ? w[0] : null, schuetze = p && p.rolle === 'psch', letzte = p && p.plan[p.plan.length - 1], g = s.gegner;
+    let h = `<span><b>${p ? p.name : w.length + ' Kräfte'}</b>${p ? ', ' + ROLLE[p.rolle].n : ''}${p ? `<br><small>${p.plan.length ? p.plan.map((c, i) => `${i + 1}. ${esc(Runden.name(c))}`).join(', ') : p.stellung ? (p.hatZiel ? 'Täter im Visier' : this.verdeckt(p) ? 'Wand im Weg, such ein Fenster' : 'In Stellung, Klick dreht den Blick') : 'Klick auf die Karte legt den ersten Schritt fest'}</small>` : ''}</span>`;
+    if (schuetze && p.stellung && !p.plan.length) h += `<button data-a="freigabe" class="${p.freigabe ? 'an' : ''}">${p.freigabe ? 'Freigabe zurücknehmen' : 'Schuss freigeben'}</button><button data-a="verlegen">Stellung verlassen</button>`;
+    else if (schuetze && (!letzte || letzte.art !== 'stellung')) h += `<button data-a="pstellung">Dort in Stellung gehen</button>${g && g.bekannt && !g.gesichert ? '<button data-a="pplatz">Guten Platz suchen</button>' : ''}`;
+    if (w.some(q => q.rolle === 'fw') && s.brennt && s.flags.schlauch) h += '<button data-a="ploesch">Löschen</button>';
+    if (Runden.eigene(s).length > 1 && !(letzte && letzte.art === 'warte') && !(schuetze && p.stellung)) h += '<button data-a="pwarte">Auf Zeichen warten</button>';
+    if (w.some(q => Runden.tutWas(q))) h += '<button data-a="pzurueck">Schritt zurück</button>';
+    return h;
+  },
+  runde() {
+    const e = S.drin; if (!e || !Runden.an(e)) return ''; const s = e.szene, r = s.runde;
+    if (r.laeuft) return `<span>${r.modus === 'warten' ? 'Zeit läuft, bis etwas passiert' : 'Runde ' + r.nr + ' läuft'}</span><button data-a="rstopp">Anhalten</button>`;
+    const l = Runden.eigene(s), frei = l.filter(p => Runden.bereit(p)), plan = l.some(p => Runden.tutWas(p)), frage = s.fragen.length;
+    return `<span>${r.grund ? `<b>${esc(r.grund)}</b><br>` : ''}<small>Die Zeit steht. ${frage ? 'Erst die Frage oben beantworten.' : frei.length ? `${frei.length} von ${l.length} ohne Auftrag.` : 'Alle haben einen Auftrag.'}</small></span>${frei.length && l.length > 1 ? '<button data-a="naechstekraft">Nächste Kraft</button>' : ''}<button class="haupt" data-a="ausfuehren" ${frage ? 'disabled' : ''}>${plan ? 'Runde ausführen' : 'Abwarten'}</button>`;
+  },
+  naechsteKraft() { const s = S.drin.szene, l = Runden.eigene(s), jetzt = l.findIndex(p => this.wahl.has(p)), r = [...l.slice(jetzt + 1), ...l.slice(0, jetzt + 1)], p = r.find(q => Runden.bereit(q)) || r[0]; if (p) { this.wahl.clear(); this.wahl.add(p); } },
+  ausfuehren() { const s = S.drin.szene; this.menueZu(); Runden.start(s); },
   verdeckt(p) { const s = S.drin.szene, g = s.gegner; return g && g.bekannt && !g.gesichert && s.imKegel(p, { x: g.lx ?? g.x, y: g.ly ?? g.y }) && !s.linie(p, { x: g.lx ?? g.x, y: g.ly ?? g.y }, 42); },
   ort() { const e = S.drin; return e ? `<button class="haupt" data-a="raus">Raus zur Stadt</button><span>${esc(e.strasse)}, ${e.teil}</span>` : ''; },
 
@@ -110,7 +129,7 @@ const UI = {
     if (S.phase === 'start') {
       const alt = this.stand0; const sp = [['auto', 'flucht'], ['ruhe', 'gewalt'], ['einbruch', 'geisel'], ['laden', 'messer'], ['tonne', 'haus'], ['brust', 'stillstand'], ['einbruch', 'taeter'], ['auto', 'haftbefehl']], nm = { flucht: 'Parkrempler, der kippt', gewalt: 'Ruhestörung mit Messer', geisel: 'Geiselnahme mit SEK', messer: 'Messer im Laden', haus: 'Hausbrand', stillstand: 'Herzstillstand', taeter: 'Einbrecher im Haus', haftbefehl: 'Haftbefehl' };
       return `<div class="karte start"><div><h1>Einsatzlage Essen</h1><p>Du leitest die Notrufe von Polizei, Feuerwehr und Rettungsdienst. 48 Stunden, echte Straßen, und jeder Anruf kann kippen.</p>
-      <ul class="regeln"><li>${this.symbol({ art: 'fustw' })}<span>Notruf annehmen, Fragen stellen, Einheiten schicken. Manche Antworten sind falsch.</span></li><li>${this.symbol({ art: 'sek' })}<span>Vor Ort reinzoomen: Kräfte anklicken, dann Ziel, Tür oder Person anklicken. Leertaste ist Pause.</span></li><li>${this.symbol({ art: 'rtw' })}<span>Brauchst du Verstärkung, zoom raus. Dein Einsatz läuft dann nur mit 10 %.</span></li></ul>
+      <ul class="regeln"><li>${this.symbol({ art: 'fustw' })}<span>Notruf annehmen, Fragen stellen, Einheiten schicken. Manche Antworten sind falsch.</span></li><li>${this.symbol({ art: 'sek' })}<span>Vor Ort steht die Zeit. Klick eine Kraft an und gib ihr Schritte: gehen, Tür, Person. Dann läuft die Runde für alle gleichzeitig.</span></li><li>${this.symbol({ art: 'rtw' })}<span>Brauchst du Verstärkung, zoom raus. Dein Einsatz läuft dann nur mit 10 %.</span></li></ul>
       <div class="reihe"><button class="haupt" data-a="start">${alt ? `Weiter mit Schicht ${S.schicht}` : 'Erste Schicht beginnen'}</button>${alt ? '<button data-a="neustart">Neu anfangen</button>' : ''}</div></div>
       <div><h3 style="margin-top:0">Oder direkt in einen Einsatz springen</h3><div class="sprung">${sp.map(([t, v]) => `<button data-a="sprung:${t}:${v}">${nm[v]}<small>${TYPEN[t].n}</small></button>`).join('')}</div></div></div>`;
     }
@@ -125,7 +144,7 @@ const UI = {
   },
 
   alles() {
-    $('app').classList.toggle('szene', !!S.drin); this.setze($('oben'), this.oben()); this.setze($('links'), this.links()); this.setze($('rechts'), this.rechts()); this.setze($('melder'), S.phase === 'dienst' ? this.melder() : ''); this.setze($('leiste'), this.leiste()); this.setze($('ort'), this.ort());
+    $('app').classList.toggle('szene', !!S.drin); this.setze($('oben'), this.oben()); this.setze($('links'), this.links()); this.setze($('rechts'), this.rechts()); this.setze($('melder'), S.phase === 'dienst' ? this.melder() : ''); this.setze($('leiste'), this.leiste()); this.setze($('runde'), S.drin && S.drin.phase !== 'fertig' ? this.runde() : ''); this.setze($('ort'), this.ort());
     const b = this.blatt(); $('blatt').hidden = !b; this.setze($('blatt'), b);
   },
 
@@ -141,6 +160,11 @@ const UI = {
       einheit: () => { if (S.gewaehlt && S.gewaehlt.phase !== 'fertig' && S.gewaehlt.phase !== 'klingelt' && u.status <= 2) { S.auswahl.has(u) ? S.auswahl.delete(u) : S.auswahl.add(u); if (S.gewaehlt.phase === 'vorort') this.nachalarm = S.gewaehlt; } Stadtbild.sicht.x = u.x; Stadtbild.sicht.y = u.y; Stadtbild.alt = true; },
       rein: () => Spiel.rein(e, true), zusehen: () => Spiel.rein(e, false), raus: () => Spiel.raus(), haken: () => Spiel.haken(e, !e.haken), hakenan: () => Spiel.haken(e, true), hakenu: () => Spiel.hakenEinheit(u, !u.haken),
       schick: () => Spiel.naechste(e, y), antwort: () => e.szene.antwort(+y),
+      echtzeit: () => { S.echtzeit = !S.echtzeit; for (const p of S.drin.szene.team()) p.plan = []; S.drin.szene.runde.laeuft = false; Spiel.sichern(); },
+      ausfuehren: () => this.ausfuehren(), rstopp: () => Runden.halt(S.drin.szene, 'Angehalten.'), naechstekraft: () => this.naechsteKraft(),
+      pzurueck: () => { for (const p of this.wahl) Runden.zurueck(p); }, pwarte: () => { for (const p of this.wahl) p.plan.push({ art: 'warte' }); }, ploesch: () => { for (const p of this.wahl) if (p.rolle === 'fw') p.plan.push({ art: 'loesch' }); },
+      pstellung: () => { const p = [...this.wahl][0], o = Runden.endOrt(p), z = S.drin.szene.gegner; p.plan.push({ art: 'stellung', blick: z && z.bekannt ? Math.atan2((z.ly ?? z.y) - o.y, (z.lx ?? z.x) - o.x) : -Math.PI / 2 }); },
+      pplatz: () => { const s = S.drin.szene, p = [...this.wahl][0], z = s.schussplatz(p); if (z && Runden.gehen(s, p, z.x, z.y)) this.tu('pstellung'); else this.hinweis('Von draußen gibt es gerade keine freie Linie zum Täter.'); },
       kraft: () => { const p = S.drin.szene.leute.find(q => q.id === +x); if (!this.umsch) this.wahl.clear(); this.wahl.has(p) ? this.wahl.delete(p) : this.wahl.add(p); },
       aufgabe: () => { const s = S.drin.szene, g = s.aufgaben.find(q => q.id === +x); this.vergib(g); },
       loeschen: () => { for (const p of S.drin.szene.team('fw')) if (!p.auftrag && !p.traegt) p.loescht = true; },
@@ -151,7 +175,14 @@ const UI = {
     };
     if (A[w]) A[w]();
   },
-  vergib(g) { const s = S.drin.szene; const k = [...this.wahl].filter(p => g.rolle.includes(p.rolle) && !p.verletzt), z = s.ortVon(g); const p = k.sort((a, b) => abst(a, z) - abst(b, z))[0] || s.team().filter(p => g.rolle.includes(p.rolle) && p.zustand !== 'im Wagen').sort((a, b) => (!!a.auftrag - !!b.auftrag) * 100 + abst(a, z) - abst(b, z))[0]; if (p) s.zuteilen(p, g); },
+  hinweis(t) { S.melder = S.melder.filter(m => m.text !== t); Spiel.melde(null, t, 'warn'); },
+  // Aufgabe in den Plan der gewählten oder der nächsten freien Kraft schreiben
+  planen(g) {
+    const s = S.drin.szene, z = s.ortVon(g), nah = l => l.map(p => [p, abst(Runden.endOrt(p), z)]).sort((a, b) => a[1] - b[1]).map(q => q[0])[0], kann = p => g.rolle.includes(p.rolle) && !p.verletzt, l = Runden.eigene(s).filter(kann);
+    const p = nah([...this.wahl].filter(kann)) || nah(l.filter(q => Runden.bereit(q))) || nah(l); if (!p) return;
+    if (!Runden.tun(s, p, g)) this.hinweis(`${p.name} kommt da nicht hin. Erst muss jemand die Tür öffnen.`); this.wahl.clear(); this.wahl.add(p);
+  },
+  vergib(g) { if (Runden.an(S.drin)) { if (!S.drin.szene.runde.laeuft) this.planen(g); return; } const s = S.drin.szene; const k = [...this.wahl].filter(p => g.rolle.includes(p.rolle) && !p.verletzt), z = s.ortVon(g); const p = k.sort((a, b) => abst(a, z) - abst(b, z))[0] || s.team().filter(p => g.rolle.includes(p.rolle) && p.zustand !== 'im Wagen').sort((a, b) => (!!a.auftrag - !!b.auftrag) * 100 + abst(a, z) - abst(b, z))[0]; if (p) s.zuteilen(p, g); },
   zeige(e) { const v = Stadtbild.sicht; v.x = e.x; v.y = e.y; v.z = Math.max(v.z, .07); Stadtbild.alt = true; },
   // Übungseinsatz: volle Kräfte, kurze Anfahrt
   sprung(t, v) {
@@ -162,7 +193,32 @@ const UI = {
   // ---------- Menü am Einsatzort ----------
   menueZu() { $('menue').hidden = true; this.menueAktion = null; },
   menue(px, py, l) { this.menueAktion = l; const m = $('menue'); m.innerHTML = l.map((q, i) => `<button data-a="m:${i}">${esc(q.l)}</button>`).join(''); m.hidden = false; const r = $('mitte').getBoundingClientRect(); m.style.left = klemme(px + 8, 4, r.width - m.offsetWidth - 4) + 'px'; m.style.top = klemme(py + 8, 4, r.height - m.offsetHeight - 4) + 'px'; },
+  // Klick beim Planen: Kraft wählen, sonst nächsten Schritt anhängen
+  klickPlan(px, py, umsch) {
+    const s = S.drin.szene, r = $('mitte').getBoundingClientRect(), p = Szenenbild.welt(px, py, r.width, r.height); if (!$('menue').hidden) { this.menueZu(); return; } if (s.runde.laeuft) return;
+    const nah = (l, d) => l.map(a => [a, Math.hypot(a.x - p.x, a.y - p.y)]).filter(q => q[1] < d).sort((a, b) => a[1] - b[1])[0]?.[0], w = [...this.wahl].filter(a => !a.verletzt), eigen = nah(Runden.eigene(s), .95);
+    if (eigen) { const war = this.wahl.has(eigen); if (!umsch) this.wahl.clear(); war ? this.wahl.delete(eigen) : this.wahl.add(eigen); return; }
+    const einer = w.length === 1 ? w[0] : null, letzte = einer && einer.plan[einer.plan.length - 1];
+    if (letzte && letzte.art === 'stellung') { const o = Runden.endOrt(einer); letzte.blick = Math.atan2(p.y - o.y, p.x - o.x); return; }
+    if (einer && einer.stellung && !einer.plan.length) { einer.blick = Math.atan2(p.y - einer.y, p.x - einer.x); einer.ruhe = 0; einer.gemeldet = false; einer.hatZiel = false; return; }
+    const rollen = new Set((w.length ? w : Runden.eigene(s)).map(a => a.rolle)), da = s.offen().filter(a => { const z = a.ziel.rolle && !a.ziel.zuSehen && a.ziel.lx !== undefined ? { x: a.ziel.lx, y: a.ziel.ly } : s.ortVon(a); return Math.hypot(z.x - p.x, z.y - p.y) < (a.ziel.rolle ? 1.05 : .8) && a.rolle.some(q => rollen.has(q)); });
+    const gehen = () => { let ok = true; w.forEach((a, i) => { const q = w.length > 1 ? { x: p.x + ((i % 3) - 1) * .9, y: p.y + Math.floor(i / 3) * .9 } : p, f = s.frei(q.x, q.y) ? q : p; ok = Runden.gehen(s, a, f.x, f.y) && ok; }); if (!ok) this.hinweis('Da kommt man nicht hin. Verschlossene Türen muss erst jemand öffnen.'); };
+    const l = [], kranker = da.map(a => a.ziel).find(z => z.koerper && !z.weg_), arzt = kranker && (w.length ? w : Runden.eigene(s).filter(q => Runden.bereit(q))).filter(q => q.rolle === 'rd' || q.rolle === 'na');
+    if (arzt && arzt.length && da.some(a => a.ziel === kranker && a.prio > 0)) l.push({ l: `${kranker.name} versorgen, alles Nötige`, fn: () => { for (const q of w.length ? arzt : arzt.slice(0, 2)) { Runden.versorgen(s, q, kranker); if (!w.length) { this.wahl.clear(); this.wahl.add(q); } } } });
+    for (const a of da.sort((a, b) => b.prio - a.prio)) l.push({ l: (a.kurz || a.l) + this.aussicht(s, a, w), fn: () => { if (w.length > 1 && a.mehrere) for (const q of w) { if (a.rolle.includes(q.rolle)) Runden.tun(s, q, a); } else this.planen(a); } });
+    const ff = w.filter(a => a.rolle === 'fw'), k = (Math.floor(p.y)) * s.b + Math.floor(p.x); let feuer = false; for (const d of [0, 1, -1, s.b, -s.b]) if (s.feuer[k + d] > 0) feuer = true;
+    if (ff.length && feuer) l.push(s.flags.schlauch ? { l: 'Löschen', fn: () => ff.forEach(a => a.plan.push({ art: 'loesch' })) } : { l: 'Erst Schlauch aufbauen', fn: () => { const g = s.offen('fw').find(a => a.kurz === 'Schlauch aufbauen'); if (g) this.planen(g); } });
+    if (!l.length) { if (w.length) gehen(); else this.hinweis('Erst eine Kraft anklicken, dann das Ziel.'); return; }
+    if (w.length) l.push({ l: 'Nur hingehen', fn: gehen }); this.menue(px, py, l);
+  },
+  // Erfolgsaussicht neben riskanten Aktionen, gerechnet mit allen, die dafür schon eingeplant sind
+  aussicht(s, a, w) {
+    const z = a.ziel; if (!z.taeter || a.kurz === 'Festnehmen') return ''; const von = w[0] || Runden.eigene(s).find(q => a.rolle.includes(q.rolle)); if (!von) return ''; const pz = v => ` (${Math.round(Math.min(1, v) * 100)} %)`;
+    if (a.kurz === 'Überwältigen') { const m = new Set(w.filter(q => a.rolle.includes(q.rolle))); for (const q of Runden.eigene(s)) if (q.plan.some(c => c.a === a)) m.add(q); return pz(s.wGriff(z, von, Math.max(1, m.size))); }
+    const n = new Set([von, ...Runden.eigene(s).filter(q => (q.rolle === 'pol' || q.rolle === 'sek') && abst(Runden.endOrt(q), z) < 12 && s.linie(Runden.endOrt(q), z))]).size; return pz(s.wReden(z, n));
+  },
   klickSzene(px, py, umsch, doppelt) {
+    if (Runden.an(S.drin)) { this.klickPlan(px, py, umsch); return; }
     const s = S.drin.szene, r = $('mitte').getBoundingClientRect(), p = Szenenbild.welt(px, py, r.width, r.height); if (!$('menue').hidden) { this.menueZu(); return; } if (S.drin.phase === 'fertig') return;
     const nah = (l, d) => l.map(a => [a, Math.hypot(a.x - p.x, a.y - p.y)]).filter(q => q[1] < d).sort((a, b) => a[1] - b[1])[0]?.[0];
     const eigen = nah(s.team().filter(a => a.zustand !== 'im Wagen'), .95), w = [...this.wahl].filter(a => !a.verletzt), hilf = w.length && nah(s.leute.filter(a => a.verletzt && a.koerper), 1);
@@ -214,10 +270,10 @@ const SYM_D = {
   const ro = new ResizeObserver(messen); ro.observe($('mitte'));
   document.addEventListener('pointerdown', e => { UI.druckt = !!e.target.closest('button,input,label'); }, true);
   for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => setTimeout(() => { UI.druckt = false; }, 0), true);
-  document.addEventListener('click', e => { const k = e.target.closest('[data-a]'); if (!k || k.disabled) return; UI.umsch = e.shiftKey; UI.druckt = false; UI.tu(k.dataset.a); UI.alles(); if (k.type === 'checkbox') UI.letzte.clear(); });
+  document.addEventListener('click', e => { const k = e.target.closest('[data-a]'); if (!k || k.disabled) return; UI.umsch = e.shiftKey; UI.druckt = false; UI.tu(k.dataset.a); if (S.drin && e.detail) bild.focus({ preventScroll: true }); UI.alles(); if (k.type === 'checkbox') UI.letzte.clear(); });
   const ort = e => { const r = bild.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   bild.addEventListener('contextmenu', e => e.preventDefault());
-  bild.addEventListener('pointerdown', e => { bild.setPointerCapture(e.pointerId); const [x, y] = ort(e); zeiger.set(e.pointerId, [x, y]); UI.zieh = { x, y, sx: x, sy: y, weit: false, mitte: e.button > 0 || e.altKey }; if (zeiger.size === 2) { const [p, q] = [...zeiger.values()]; spreiz = Math.hypot(p[0] - q[0], p[1] - q[1]); UI.zieh.weit = true; } });
+  bild.addEventListener('pointerdown', e => { bild.setPointerCapture(e.pointerId); const [x, y] = ort(e); zeiger.set(e.pointerId, [x, y]); UI.zieh = { x, y, sx: x, sy: y, weit: false, mitte: e.button > 0 || e.altKey, rechts: e.button === 2 }; if (zeiger.size === 2) { const [p, q] = [...zeiger.values()]; spreiz = Math.hypot(p[0] - q[0], p[1] - q[1]); UI.zieh.weit = true; } });
   bild.addEventListener('pointermove', e => {
     const [x, y] = ort(e), z = UI.zieh; if (zeiger.has(e.pointerId)) zeiger.set(e.pointerId, [x, y]);
     if (S.drin) { const p = Szenenbild.welt(x, y, b, h); UI.ueber = S.drin.szene.team().find(a => Math.hypot(a.x - p.x, a.y - p.y) < .8) || null; }
@@ -230,7 +286,7 @@ const SYM_D = {
   const los = e => {
     const z = UI.zieh; zeiger.delete(e.pointerId); if (!z) return; if (zeiger.size) return; UI.zieh = null; const [x, y] = ort(e);
     if (rahmen && S.drin) { const p = Szenenbild.welt(Math.min(rahmen[0], rahmen[2]), Math.min(rahmen[1], rahmen[3]), b, h), q = Szenenbild.welt(Math.max(rahmen[0], rahmen[2]), Math.max(rahmen[1], rahmen[3]), b, h); if (!e.shiftKey) UI.wahl.clear(); for (const a of S.drin.szene.team()) if (a.zustand !== 'im Wagen' && a.x > p.x && a.x < q.x && a.y > p.y && a.y < q.y) UI.wahl.add(a); rahmen = null; UI.menueZu(); UI.alles(); return; }
-    rahmen = null; if (z.weit || S.phase !== 'dienst') return; const jetzt = performance.now(), dop = jetzt - zuletztKlick < 320 && Math.hypot(x - klickX, y - klickY) < 8; zuletztKlick = jetzt; klickX = x; klickY = y; if (S.drin) UI.klickSzene(x, y, e.shiftKey, dop); else UI.klickStadt(x, y); UI.alles();
+    rahmen = null; if (z.weit || S.phase !== 'dienst') return; if (z.rechts) { if (Runden.steht(S.drin)) { UI.menueZu(); UI.tu('pzurueck'); UI.alles(); } return; } const jetzt = performance.now(), dop = jetzt - zuletztKlick < 320 && Math.hypot(x - klickX, y - klickY) < 8; zuletztKlick = jetzt; klickX = x; klickY = y; if (S.drin) UI.klickSzene(x, y, e.shiftKey, dop); else UI.klickStadt(x, y); UI.alles();
   };
   bild.addEventListener('pointerup', los); bild.addEventListener('pointercancel', e => { zeiger.delete(e.pointerId); UI.zieh = null; rahmen = null; });
   function zoom(f, x, y) {
@@ -241,6 +297,11 @@ const SYM_D = {
   bild.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = ort(e); zoom(Math.exp(-klemme(e.deltaY, -60, 60) * (e.ctrlKey ? .012 : .0035)), x, y); }, { passive: false });
   document.addEventListener('keydown', e => {
     if (S.phase !== 'dienst') return;
+    if (Runden.an(S.drin)) {
+      if ((e.code === 'Space' || e.key === 'Enter') && !e.target.closest('button,input')) { e.preventDefault(); if (Runden.steht(S.drin)) UI.ausfuehren(); else Runden.halt(S.drin.szene, 'Angehalten.'); UI.alles(); return; }
+      if (e.key === 'Tab') { e.preventDefault(); UI.naechsteKraft(); UI.alles(); return; }
+      if (e.key === 'Backspace') { e.preventDefault(); UI.tu('pzurueck'); UI.alles(); return; }
+    }
     if (e.code === 'Space' && !e.target.closest('button,input')) { e.preventDefault(); S.vorher = S.tempo || S.vorher || 1; S.tempo = S.tempo ? 0 : S.vorher; }
     else if (e.key === 'Escape') { if (!$('menue').hidden) UI.menueZu(); else if (UI.wahl.size) UI.wahl.clear(); else Spiel.raus(); }
     else if (S.drin && e.key.startsWith('Arrow')) { const d = 2; Szenenbild.x += e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0; Szenenbild.y += e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0; e.preventDefault(); return; }

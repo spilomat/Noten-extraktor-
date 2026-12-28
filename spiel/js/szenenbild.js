@@ -4,7 +4,7 @@
 const Szenenbild = {
   z: 20, x: 23, y: 14, minZ: 10, nebel: null, basis: null, basisZ: 0, basisSzene: null, basisTueren: '',
   start(s) { this.s = s; this.basisSzene = null; this.zoom = 1.28; this.x = s.b / 2; this.y = s.h / 2 + 1; },
-  mass(b, h) { const oben = 0, m = this.minZ = Math.min(b / this.s.b, (h - oben) / this.s.h); this.z = m * this.zoom; const hw = b / 2 / this.z, hh = h / 2 / this.z; this.x = hw * 2 >= this.s.b ? this.s.b / 2 : klemme(this.x, hw, this.s.b - hw); this.y = hh * 2 >= this.s.h ? this.s.h / 2 : klemme(this.y, hh, this.s.h - hh); },
+  mass(b, h) { const oben = 0, m = this.minZ = Math.min(b / this.s.b, (h - oben) / this.s.h); this.z = m * this.zoom; const hw = b / 2 / this.z, hh = h / 2 / this.z; this.x = hw * 2 >= this.s.b ? this.s.b / 2 : klemme(this.x, hw, this.s.b - hw); const o = 56 / this.z, u = 0; this.y = hh * 2 >= this.s.h + o + u ? this.s.h / 2 + (u - o) / 2 : klemme(this.y, hh - o, this.s.h - hh + u); },
   px(x, y, b, h) { return [(x - this.x) * this.z + b / 2, (y - this.y) * this.z + h / 2]; },
   welt(px, py, b, h) { return { x: (px - b / 2) / this.z + this.x, y: (py - h / 2) / this.z + this.y }; },
   farben: { '.': '#5c7a45', ',': '#a3a199', '=': '#4a4e55', '_': '#c9a877', 'T': '#5c7a45', 'h': null, 'X': '#c9a877', 'D': '#c9a877', '#': '#1d2127', 'o': '#1d2127' },
@@ -82,6 +82,18 @@ const Szenenbild = {
     const d = this.nd.data, a = this.alpha; for (let i = 0; i < B * H; i++) { const z = s.sichtbar[i] ? 0 : s.gesehen[i] ? .56 : 1; a[i] += (z - a[i]) * .3; const k = i * 4; d[k] = 7; d[k + 1] = 12; d[k + 2] = 18; d[k + 3] = a[i] * 252; }
     this.nb.putImageData(this.nd, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(this.nebel, x0, y0, s.b * this.z, s.h * this.z);
   },
+  // Geplante Wege: voll bis zum Rundenende, danach gestrichelt. Der Ring zeigt, wo jemand am Rundenende steht.
+  plaene(g, s, zeig) {
+    const steht = !s.runde.laeuft; g.lineJoin = g.lineCap = 'round'; this.schilder = [];
+    for (const p of [...Runden.eigene(s)].sort((a, b) => zeig.has(a) - zeig.has(b))) {
+      if (!p.plan.length) continue; const an = zeig.has(p), f = an ? '#ffffff' : FARBE[p.einheit.org], v = Runden.vorschau(s, p); g.globalAlpha = an ? 1 : .6; g.strokeStyle = g.fillStyle = f; g.lineWidth = an ? .14 : .1;
+      const n = v.geist ? v.geist.i : v.pu.length; g.beginPath(); g.moveTo(v.pu[0].x, v.pu[0].y); for (let i = 1; i < n; i++) g.lineTo(v.pu[i].x, v.pu[i].y); if (v.geist) g.lineTo(v.geist.x, v.geist.y); g.stroke();
+      if (v.geist && n < v.pu.length) { g.setLineDash([.16, .36]); g.beginPath(); g.moveTo(v.geist.x, v.geist.y); for (let i = n; i < v.pu.length; i++) g.lineTo(v.pu[i].x, v.pu[i].y); g.stroke(); g.setLineDash([]); }
+      for (const m of v.marken) { if (m.c.art === 'geh') { g.beginPath(); g.arc(m.x, m.y, .17, 0, 7); g.fill(); } else this.schilder.push([m, f, an]); if (m.c.art === 'stellung' && m.c.blick !== undefined) { g.lineWidth = .06; g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x + Math.cos(m.c.blick) * 6, m.y + Math.sin(m.c.blick) * 6); g.stroke(); g.lineWidth = an ? .14 : .1; } }
+      if (steht && v.geist && Math.hypot(v.geist.x - p.x, v.geist.y - p.y) > .5) { g.lineWidth = .09; g.beginPath(); g.arc(v.geist.x, v.geist.y, .5, 0, 7); g.stroke(); }
+    }
+    g.globalAlpha = 1;
+  },
   zeichnen(g, b, h, dpr, jetzt) {
     const s = this.s; this.mass(b, h); const z = this.z, t = jetzt / 1000;
     if (this.basisSzene !== s || Math.abs(this.basisZ - Math.min(48, Math.ceil(z * dpr))) > 6 || this.basisN !== s.m.deko.length) this.basisZeichnen(dpr);
@@ -101,7 +113,7 @@ const Szenenbild = {
     // Wasserstrahlen
     s.spritzer = s.spritzer.filter(q => s.t - q.t < .15); g.strokeStyle = '#a9dcf2'; g.lineWidth = .16; for (const q of s.spritzer) { g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.zx + Math.sin(t * 20) * .2, q.zy); g.stroke(); }
     const zeig = UI.wahl; // Wege der gewählten Kräfte
-    g.setLineDash([.3, .25]); g.lineWidth = .08; g.strokeStyle = '#ffffffaa'; for (const a of zeig) if (a.weg && a.weg.length) { g.beginPath(); g.moveTo(a.x, a.y); for (const q of a.weg) g.lineTo(q.x, q.y); g.stroke(); } g.setLineDash([]);
+    g.setLineDash([.3, .25]); g.lineWidth = .08; g.strokeStyle = '#ffffffaa'; const plan = Runden.an(s.e); for (const a of zeig) if (!plan && a.weg && a.weg.length) { g.beginPath(); g.moveTo(a.x, a.y); for (const q of a.weg) g.lineTo(q.x, q.y); g.stroke(); } g.setLineDash([]);
     for (const a of s.leute) if (!a.einheit && a.zuSehen && !a.weg_) this.figur(g, a, t);
     P(); this.nebelZeichnen(g, x0, y0); W();
     // Eigene Kräfte liegen über dem Nebel
@@ -110,9 +122,11 @@ const Szenenbild = {
       if (zeig.has(a)) { g.strokeStyle = '#ffffff'; g.lineWidth = .1; g.beginPath(); g.arc(a.x, a.y, .78, 0, 7); g.stroke(); }
       this.figur(g, a, t);
     }
+    if (plan) this.plaene(g, s, zeig);
     // Letzte bekannte Positionen
     P(); g.textAlign = 'center'; g.textBaseline = 'middle'; const fs = klemme(z * .62, 11, 15);
     const belegt = []; const wort = (x, y, tx, f = '#fff', gr = fs) => { g.font = `600 ${gr}px ${SCHRIFT}`; let [px, py] = this.px(x, y, b, h); const w = g.measureText(tx).width + 10; for (let i = 0; i < 6 && belegt.some(q => Math.abs(q[0] - px) < (q[2] + w) / 2 && Math.abs(q[1] - py) < gr * 1.5); i++) py -= gr * 1.55; belegt.push([px, py, w]); g.fillStyle = 'rgba(7,12,18,.82)'; g.beginPath(); g.roundRect(px - w / 2, py - gr * .72, w, gr * 1.44, 4); g.fill(); g.fillStyle = f; g.fillText(tx, px, py + 1); };
+    if (plan) for (const [m, f, an] of this.schilder) { const [px, py] = this.px(m.x, m.y, b, h); g.globalAlpha = an ? 1 : .8; g.fillStyle = '#070c12'; g.beginPath(); g.arc(px, py, 8, 0, 7); g.fill(); g.fillStyle = m.c.art === 'warte' ? '#ffd84d' : f; g.beginPath(); g.arc(px, py, 6, 0, 7); g.fill(); g.globalAlpha = 1; if (an) wort(m.x, m.y + 1.15, Runden.name(m.c), m.c.art === 'warte' ? '#ffd84d' : '#fff', fs - 1); }
     for (const r of s.m.raeume) if (r.n !== 'Parkplatz') { const [px, py] = this.px(r.x + r.w / 2, r.y + r.h / 2, b, h); g.font = `600 ${fs}px ${SCHRIFT}`; g.fillStyle = r.klar ? 'rgba(20,24,30,.42)' : 'rgba(255,255,255,.34)'; g.fillText(r.klar ? r.n : r.n + ' ?', px, py); }
     for (const a of s.leute) {
       if (a.weg_ || a.zustand === 'im Wagen') continue;

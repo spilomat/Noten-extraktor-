@@ -14,7 +14,7 @@ const Spiel = {
   offene: () => S.einsaetze.filter(e => e.phase !== 'fertig'),
 
   // ---------- Speichern zwischen den Schichten ----------
-  sichern() { try { localStorage.setItem('einsatzlage-1', JSON.stringify({ schicht: S.schicht, geld: S.geld, ruf: S.ruf, flotte: S.flotte, punkte: S.punkte, skills: S.skills, typHaken: S.typHaken, selbst: S.selbst, gefragt: S.gefragt, zuletzt: S.zuletzt, ton: Ton.an })); } catch (e) { /* ohne Speicher spielbar */ } },
+  sichern() { try { localStorage.setItem('einsatzlage-1', JSON.stringify({ schicht: S.schicht, geld: S.geld, ruf: S.ruf, flotte: S.flotte, punkte: S.punkte, skills: S.skills, typHaken: S.typHaken, echtzeit: !!S.echtzeit, selbst: S.selbst, gefragt: S.gefragt, zuletzt: S.zuletzt, ton: Ton.an })); } catch (e) { /* ohne Speicher spielbar */ } },
   laden() { try { const d = JSON.parse(localStorage.getItem('einsatzlage-1')); if (!d || !Array.isArray(d.flotte)) return false; Ton.an = d.ton !== false; delete d.ton; Object.assign(S, d); return true; } catch (e) { return false; } },
   neu() { Object.assign(S, { schicht: 1, geld: 4000, ruf: 50, flotte: FLOTTE.map(f => [...f]), punkte: { pol: 0, fw: 0, rd: 0, ls: 0 }, skills: {}, typHaken: {}, selbst: {}, gefragt: {}, zuletzt: {} }); },
 
@@ -93,15 +93,15 @@ const Spiel = {
   },
 
   // ---------- Rein und raus ----------
-  rein(e, selbst) { if (!e || !e.szene || e.phase === 'fertig') return; S.drin = e; e.begonnen = true; e.betreten = true; S.gewaehlt = e; if (selbst) this.haken(e, false); Szenenbild.start(e.szene); UI.wahl.clear(); },
+  rein(e, selbst) { if (!e || !e.szene || e.phase === 'fertig') return; S.drin = e; e.begonnen = true; e.betreten = true; S.gewaehlt = e; if (selbst) this.haken(e, false); Szenenbild.start(e.szene); UI.wahl.clear(); const s = e.szene; s.runde.laeuft = false; if (Runden.an(e) && !Runden.eigene(s).length) Runden.start(s); },
   raus() { const e = S.drin; if (!e) return; S.drin = null; UI.menueZu(); if (e.phase === 'fertig') S.gewaehlt = null; Stadtbild.sicht.x = e.x; Stadtbild.sicht.y = e.y; Stadtbild.sicht.z = Math.min(Stadtbild.sicht.z, .12); Stadtbild.alt = true; },
-  haken(e, an) { e.haken = an; if (an) e.warHaken = true; if (e.szene) for (const a of e.szene.leute) if (a.einheit) a.auto = an || a.einheit.haken; },
-  hakenEinheit(u, an) { u.haken = an; if (u.einsatz && u.einsatz.szene) for (const a of u.einsatz.szene.leute) if (a.einheit === u) { a.auto = an || u.einsatz.haken; } },
+  haken(e, an) { e.haken = an; if (an) e.warHaken = true; if (e.szene) for (const a of e.szene.leute) if (a.einheit) { a.auto = an || a.einheit.haken; if (a.auto) a.plan = []; } },
+  hakenEinheit(u, an) { u.haken = an; if (u.einsatz && u.einsatz.szene) for (const a of u.einsatz.szene.leute) if (a.einheit === u) { a.auto = an || u.einsatz.haken; if (a.auto) a.plan = []; } },
 
   // ---------- Uhren ----------
   ruhe() { return !S.drin && !S.einsaetze.some(e => e.phase !== 'fertig') && !S.einheiten.some(u => u.status === 7) && !S.melder.some(m => m.art === 'angebot'); },
-  stadtRate() { return S.tempo * (S.drin ? (S.stadtAus ? 0 : .1) : this.ruhe() ? 60 : 1); },
-  rate(e) { if (S.drin === e) return S.tempo; if (e.haken || !e.begonnen) return this.stadtRate(); return S.tempo * .1 * (S.drin ? .1 : 1); },
+  stadtRate() { return S.tempo * (S.drin ? (S.stadtAus ? 0 : .1 * Runden.tempo(S.drin)) : this.ruhe() ? 60 : 1); },
+  rate(e) { if (S.drin === e) return S.tempo * Runden.tempo(e); if (e.haken || !e.begonnen) return this.stadtRate(); return S.tempo * .1 * (S.drin ? .1 : 1); },
   takt(echt) {
     if (S.phase !== 'dienst') return; const dt = Math.min(.1, echt), c = this.stadtRate() * dt; S.uhr += c * 10;
     // Notrufe: der Regisseur hält neue Anrufe zurück, wenn genug los ist
@@ -109,7 +109,7 @@ const Spiel = {
     for (const e of [...S.einsaetze]) {
       if (e.phase === 'fertig') continue; const r = this.rate(e) * dt;
       if (e.phase === 'klingelt') { e.wart -= r; if (e.wart <= 0) { e.phase = 'fertig'; e.erg = null; S.verloren++; S.ruf = klemme(S.ruf - 5, 0, 100); this.melde(null, 'Anrufer hat aufgelegt. Niemand ist rangegangen.', 'warn'); } continue; }
-      if (e.szene) { for (let rest = r; rest > 0 && e.phase !== 'fertig'; rest -= .1) e.szene.schritt(Math.min(.1, rest)); if (e.phase === 'fertig') continue; }
+      if (e.szene) { for (let rest = r; rest > 0 && e.phase !== 'fertig' && !Runden.steht(e); rest -= .1) e.szene.schritt(Math.min(.1, rest)); if (e.phase === 'fertig') continue; }
       if (e.szene && !e.haken && !e.betreten && !S.drin) { e.warteEcht += dt * Math.min(1, S.tempo); if (e.warteEcht > 25) { this.haken(e, true); this.melde(e, `${e.T.n}: Die Einheiten fangen ohne dich an.`); } }
       for (const a of [...e.anfragen]) if (e.haken && S.drin !== e) { a.rest -= r; if (a.rest <= 0) { a.rest = 6; if (this.freie(a.art).length) this.naechste(e, a.art); } }
     }

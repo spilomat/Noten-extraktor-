@@ -9,7 +9,7 @@ Arbeitstitel: **Einsatzlage Essen**. Alle Zahlen sind Startwerte zum Ausbalancie
 | Stadt | Ganz Essen mit echten Straßen, Fahrzeiten, Wachen, Kliniken | Tag und Nacht, Verkehr, Wetter |
 | Einsätze | 6 Arten mit zusammen 24 Verläufen | Alle weiteren Arten aus Abschnitt 5, Ketten über Schichten |
 | Notrufe | 5 Fragen zur Wahl, 3 davon möglich, teils falsche Antworten | Bausteine für mehr Abwechslung, Anleitung am Telefon |
-| Vor Ort | Kräfte steuern, Nebel, Türen, Feuer, Rauch, Patienten, SEK mit Präzisionsschütze | Mehr Grundrisse, Geräusche als Kreise |
+| Vor Ort | Rundenweise planen, Nebel, Türen, Feuer, Rauch, Patienten, SEK mit Präzisionsschütze | Mehr Grundrisse, Geräusche als Kreise |
 | Haken | Für Einsatz, Einheit und Einsatzart, dazu Rückfragen | Erfahrung der Besatzungen |
 | Schicht | 48 Stunden, Auswertung, Geld, Ruf, 5 Fahrzeugarten, 9 Fähigkeiten | Planung, volle Fähigkeitenbäume, Speichern mitten in der Schicht |
 | Große Lagen | | Bombe, Demo, Staatsbesuch, Jahrmarkt, Terror, Waldbrand |
@@ -41,7 +41,8 @@ Du leitest die Notrufe von Polizei, Feuerwehr und Rettungsdienst in Essen. Es gi
 | Du bist | Stadtuhr | Einsatzuhr |
 |---|---|---|
 | In der Stadt | normal | dein angefangener Einsatz läuft mit 10 % |
-| Im Einsatz | 10 %, in den Einstellungen auch ganz aus | normal |
+| Im Einsatz, Runde läuft | 10 %, auf Wunsch ganz aus | normal |
+| Im Einsatz, beim Planen | steht | steht |
 
 * Fünf Minuten im Einsatz sind für die Stadt also nur 30 Sekunden.
 * Solange du im Einsatz bist, klingelt kein neuer Notruf. Er wartet, bis du wieder in der Stadt bist.
@@ -215,7 +216,17 @@ Nur Text, keine Stimmen. Texte erscheinen Wort für Wort, mit Hintergrundgeräus
 
 ## 8. Vor Ort
 
-**Steuerung:** Kräfte anklicken oder Rahmen ziehen, Weg zeichnen, Aktion am Ziel wählen. In der Pause planst du mehrere Schritte und startest sie gemeinsam, zum Beispiel zwei Türen gleichzeitig.
+**Steuerung in Runden:** Mehrere Kräfte in Echtzeit zu führen war im ersten Prototyp zu hektisch. Deshalb gilt am Einsatzort jetzt:
+
+1. **Planen:** Die Zeit steht komplett, auch in der Stadt. Du wählst eine Kraft und klickst ihr eine Folge von Schritten zusammen, zum Beispiel gehen, warten, Ramme, überwältigen.
+2. **Ausführen:** Alle Pläne laufen gleichzeitig ab.
+3. **Anhalten:** Bei Gefahr nach 3 bis 5 Sekunden, bei ruhiger Lage erst, wenn jemand fertig ist. Passiert etwas Wichtiges, hält das Spiel sofort an und sagt warum. Angefangene Pläne bleiben bestehen.
+
+* **Auf Zeichen warten:** Alle Wartenden gehen im selben Moment los, sobald jeder bereit ist. So klappen zwei Türen gleichzeitig.
+* **Aussichten:** Neben riskanten Aktionen steht die Chance in Prozent. Sie steigt mit jeder Kraft, die mitmacht.
+* **Vorschau:** Die Linie zeigt den Weg, der Ring den Ort am Ende der Runde.
+* **Abwarten:** Ohne Auftrag läuft die Zeit schneller, bis etwas passiert.
+* Wer mag, schaltet auf Echtzeit um. Abgegebene Einsätze laufen ohnehin ohne Runden.
 
 **Gemeinsame Regeln:** Du siehst nur, was deine Kräfte sehen. Türen, Fenster, Wände und Rauch blockieren Sicht. Der Rest liegt im Nebel. Räume, die niemand betreten hat, tragen ein Fragezeichen. Geräusche erscheinen als Kreise.
 
