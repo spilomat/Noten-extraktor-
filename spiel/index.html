@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Einsatzlage Essen</title>
 <meta name="claude:search" content="Ein Leitstellenspiel auf der echten Karte von Essen. Man nimmt Notrufe an, stellt Fragen, schickt Polizei, Feuerwehr und Rettungsdienst los und führt die Kräfte am Einsatzort von oben selbst, Runde für Runde geplant, mit Nebel, Türen, SEK und Schützen. Dunkle 2D Karte mit Symbolen, ähnlich wie 112 Operator und Breach and Clear Spiele.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
@@ -14,6 +14,7 @@
   <main id="mitte"><canvas id="bild" tabindex="0" aria-label="Spielfläche"></canvas><div id="ort"></div><div id="melder" aria-live="polite"></div><div id="menue" hidden></div><a id="quelle" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende</a></main>
   <section id="fuss"><div id="leiste"></div><div id="runde"></div></section>
   <aside id="rechts"></aside>
+  <nav id="reiter" aria-label="Ansicht"></nav>
 </div>
 <div id="blatt" hidden></div>
 <script src="daten/essen.js"></script>
@@ -23,6 +24,10 @@
 <script src="js/szene.js"></script>
 <script src="js/einsaetze.js"></script>
 <script src="js/demo.js"></script>
+<script src="js/handeln.js"></script>
+<script src="js/lagen.js"></script>
+<script src="js/gross.js"></script>
+<script src="js/kampagne.js"></script>
 <script src="js/runden.js"></script>
 <script src="js/szenenbild.js"></script>
 <script src="js/spiel.js"></script>

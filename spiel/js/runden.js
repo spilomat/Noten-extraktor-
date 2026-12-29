@@ -13,8 +13,9 @@ const Runden = {
   bereit: p => !(p.plan.length || p.auftrag || p.loescht || p.traegt || p.stellung || p.kette),
   bewaffnet: s => s.leute.some(a => a.taeter && a.waffe && a.bekannt && !a.gesichert && !a.weg_),
   gefahr(s) { return this.bewaffnet(s) || s.taktisch && !s.sicher || s.suche && !s.leute.some(a => a.taeter && a.gesichert) || s.brennt || s.leute.some(a => a.taeter && a.flucht && !a.gesichert && !a.weg_) || !!s.flags.rennt || !!s.flags.heiss; },
-  laenge(s) { return this.bewaffnet(s) ? 3 : 4; },
-  v: p => TEMPO_ROLLE[p.rolle] * (p.traegt ? .6 : 1),
+  laenge(s) { return this.bewaffnet(s) ? P.rundeT : P.runde; },
+  last: p => p.traegt || p.fuehrt ? .6 : 1, // wer jemanden trägt oder führt, ist langsamer
+  v: p => TEMPO_ROLLE[p.rolle] * Runden.last(p),
 
   // ---------- Ablauf ----------
   start(s) {
@@ -39,7 +40,7 @@ const Runden = {
     const fertig = l.find(p => p.war && !this.tutWas(p) && !p.kette); if (r.modus === 'ruhig' && !fertig && !l.some(p => this.tutWas(p))) { this.ende(s, 'Die Kette steht.'); return; }
     if (r.modus === 'runde') { if (r.t > .3 && !l.some(p => this.tutWas(p))) { r.frei += dt; if (r.frei > .6) this.ende(s, 'Alle Aufträge erledigt.'); } else r.frei = 0; return; }
     // Ruhige Lage: anhalten, sobald jemand frei ist und es für ihn etwas zu tun gibt
-    if (fertig) { r.frei += dt; const vergeben = new Set(s.leute.filter(q => q.auftrag).map(q => q.auftrag.a)); if (s.offen(fertig.rolle).some(a => a.prio > 0 && !vergeben.has(a) && !l.some(q => q.plan.some(c => c.a === a))) || r.frei > 3) this.ende(s, `${fertig.name} ist fertig.`); }
+    if (fertig) { r.frei += dt; const vergeben = new Set(s.leute.filter(q => q.auftrag).map(q => q.auftrag.a)); if (s.offen(fertig.rolle).some(a => a.prio > 0 && !vergeben.has(a) && !l.some(q => q.plan.some(c => c.a === a))) || r.frei > .8) this.ende(s, `${fertig.name} ist fertig.`); }
   },
 
   // ---------- Schritte ausführen ----------
@@ -149,7 +150,7 @@ const Runden = {
 
   // Linie, Halte und der Ort am Ende der Runde, für das Bild
   vorschau(s, p) {
-    const pu = [{ x: p.x, y: p.y }], marken = [], striche = []; let ges = 0; let t = this.laenge(s), geist = null; const v = TEMPO_ROLLE[p.rolle] * (p.traegt ? .6 : 1);
+    const pu = [{ x: p.x, y: p.y }], marken = [], striche = []; let ges = 0; let t = this.laenge(s), geist = null; const v = this.v(p);
     const strecke = w => { for (const q of w) { const a = pu[pu.length - 1], d = Math.hypot(q.x - a.x, q.y - a.y) / v; for (let k = Math.ceil(ges + 1e-6); k <= ges + d; k++) { const f = (k - ges) / d; striche.push({ x: a.x + (q.x - a.x) * f, y: a.y + (q.y - a.y) * f, w: Math.atan2(q.y - a.y, q.x - a.x) }); } ges += d; if (!geist) { if (d > t) geist = { x: a.x + (q.x - a.x) * t / d, y: a.y + (q.y - a.y) * t / d, i: pu.length, w: Math.atan2(q.y - a.y, q.x - a.x) }; else t -= d; } pu.push({ x: q.x, y: q.y }); } };
     for (const c of p.plan) {
       strecke(c.los || c.hin ? p.weg : c.weg || []); const o = pu[pu.length - 1]; marken.push({ x: o.x, y: o.y, c });

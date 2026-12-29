@@ -13,17 +13,17 @@ const Demo = {
 
   // ---------- Aufbau ----------
   basis(s, o = {}) {
-    const v = 10 * s.e.verzug, D = s.demo = { t: 0, dauer: o.dauer || 95, A: { n: 'Rettet den Stadtpark', h: (o.a ?? 22) + v }, B: { n: 'Ja zum Einkaufszentrum', h: (o.b ?? 27) + v }, reihen: [], trenn: 0, trennSumme: 0, gruende: [], krawall: false, kT: 0, maxH: 0, pyro: [], phase: 'laeuft', druck: 0, kontakt: 0, opfer: 0, takt: 0, stufe: 0, ruhe: { A: -99, B: -99 }, durchN: 0, durchT: 0, menge: [], dicht: new Uint8Array(s.b * s.h) };
+    const v = 10 * s.e.verzug, D = s.demo = { t: 0, dauer: o.dauer || 95, T: { leitung: 'Versammlungsleiterin', sprecher: 'Sprecher der Gegendemo', ereignis: 'Die Kundgebung', aus: 'Die Kundgebung ist zu Ende. Jetzt wollen alle nach Hause.', abfahrt: ['Erst die Gegendemo, danach die Demo', 'Alle gleichzeitig, dann ist schnell Ruhe'], leer: 'Der Platz ist leer. Kundgebung beendet.', ...o.T }, A: { n: o.nameA || 'Rettet den Stadtpark', h: (o.a ?? 22) + v }, B: { n: o.nameB || 'Ja zum Einkaufszentrum', h: (o.b ?? 27) + v }, reihen: [], trenn: 0, trennSumme: 0, gruende: [], krawall: false, kT: 0, maxH: 0, pyro: [], phase: 'laeuft', druck: 0, kontakt: 0, opfer: 0, takt: 0, stufe: 0, ruhe: { A: -99, B: -99 }, durchN: 0, durchT: 0, menge: [], dicht: new Uint8Array(s.b * s.h) };
     const stelle = (g, n, x0, x1) => { const z = []; for (let y = this.OBEN + 1; y <= 18; y++) for (let x = x0; x <= x1; x++) { const wx = this.X(s, x + .5); if (s.frei(wx, y + .5)) z.push([x + .5, y + .5]); }
-      for (const [x, y] of mische(z).slice(0, n)) D.menge.push({ g, hx: x, hy: y, x: this.X(s, x), y, ph: zahl(0, 6), v: zahl(.9, 1.5), blick: 0, farbe: wahl(g === 'A' ? ['#3f7d5a', '#5d9a6b', '#8fb58a', '#47695a', '#d8d3c4'] : ['#c77b3a', '#b5622f', '#d9a35c', '#8a5536', '#d8d3c4']), haar: wahl(['#2b211b', '#5a3d25', '#8b6a3e', '#c4b8a5']), schild: chance(.22) }); };
+      for (const [x, y] of mische(z).slice(0, n)) D.menge.push({ g, hx: x, hy: y, x: this.X(s, x), y, ph: zahl(0, 6), v: zahl(.9, 1.5), blick: 0, farbe: wahl(g === 'A' ? o.farbeA || ['#3f7d5a', '#5d9a6b', '#8fb58a', '#47695a', '#d8d3c4'] : o.farbeB || ['#c77b3a', '#b5622f', '#d9a35c', '#8a5536', '#d8d3c4']), haar: wahl(['#2b211b', '#5a3d25', '#8b6a3e', '#c4b8a5']), schild: chance(o.schilder ?? .22) }); };
     stelle('A', o.nA || 44, 8, 19); stelle('B', o.nB || 22, 28, 36);
-    const L = s.zivil('Versammlungsleiterin', 'leitung', { bekannt: true, farbe: '#e6ef5a', stress: 10 }), G = s.zivil('Sprecher der Gegendemo', 'sprecher', { bekannt: true, farbe: '#ffb14d', stress: 20 });
+    const L = s.zivil(D.T.leitung, 'leitung', { bekannt: true, farbe: '#e6ef5a', stress: 10 }), G = s.zivil(D.T.sprecher, 'sprecher', { bekannt: true, farbe: '#ffb14d', stress: 20 });
     s.aufgabe({ l: 'Lager trennen: Kette bilden', kurz: 'Kette zwischen den Lagern bilden', rolle: ['bepo'], ziel: { x: this.X(s, this.MITTE), y: 12.5 }, prio: 10, einmal: false, kette: true, wenn: () => D.phase === 'laeuft' && D.trenn < .6 });
     const rede = (wer, g, ex) => {
-      s.aufgabe({ l: `Mit ${g === 'A' ? 'der Versammlungsleiterin' : 'dem Sprecher der Gegendemo'} sprechen`, kurz: 'Gespräch führen', ziel: wer, dauer: 4, prio: g === 'A' ? 9 : 8, wenn: () => D.phase === 'laeuft', tun: p => { this.heiss(s, Spiel.kann('deesk') ? -14 : -9, g); D.ruhe[g] = s.t; if (ex) ex(p); } });
+      s.aufgabe({ l: `${wer.name}: Gespräch führen`, kurz: 'Gespräch führen', ziel: wer, dauer: 4, prio: g === 'A' ? 9 : 8, wenn: () => D.phase === 'laeuft', tun: p => { this.heiss(s, Spiel.kann('deesk') ? -14 : -9, g); D.ruhe[g] = s.t; if (ex) ex(p); } });
       s.aufgabe({ l: `${wer.name}: noch einmal vermitteln`, kurz: 'Noch einmal vermitteln', ziel: wer, dauer: 4, prio: 6, einmal: false, wenn: () => D.phase === 'laeuft' && D[g].h >= 50 && D.ruhe[g] > 0 && s.t - D.ruhe[g] > 25, tun: p => { this.heiss(s, Spiel.kann('deesk') ? -13 : -9, g); D.ruhe[g] = s.t; s.sag('Wir haben noch einmal geredet. Sie wirken auf ihre Leute ein.', p.einheit.name); } });
     };
-    rede(L, 'A', p => { s.sag(o.tippA || 'Die Leiterin ist kooperativ. Ihre Ordner halten die Leute zusammen.', p.einheit.name); s.nach(7, () => { if (D.krawall || D.phase !== 'laeuft') return; s.frage('Die Leiterin will spontan noch durch die Innenstadt ziehen. Was sagst du ihr?', [
+    rede(L, 'A', p => { s.sag(o.tippA || 'Die Leiterin ist kooperativ. Ihre Ordner halten die Leute zusammen.', p.einheit.name); s.nach(7, () => { if (D.krawall || D.phase !== 'laeuft') return; if (o.mitte) { o.mitte(D); return; } s.frage('Die Leiterin will spontan noch durch die Innenstadt ziehen. Was sagst du ihr?', [
       { l: 'Erlauben, wir begleiten den Zug', fn: () => { if (s.flags.sperre) { this.heiss(s, -15, 'A'); s.note(.08, 'Demozug auf gesperrter Straße begleitet'); s.sag('Die Straße ist frei, der Zug geht einmal um den Platz. Gute Stimmung.', s.sprecher()); } else { this.heiss(s, 13); s.note(-.1, 'Demozug ohne Straßensperre erlaubt'); s.sag('Hier fahren noch Autos! Beinahe wäre jemand angefahren worden.', s.sprecher()); } } },
       { l: 'Nur ein kurzes Stück auf dem Gehweg', fn: () => { this.heiss(s, -4, 'A'); s.sag('Damit kann sie leben.', s.sprecher()); } },
       { l: 'Ablehnen, sie bleiben auf dem Platz', fn: () => { this.heiss(s, 13, 'A'); s.sag('Das kommt nicht gut an. Es gibt Pfiffe.', s.sprecher()); } }], { vorsicht: 1 }); }); });
@@ -33,36 +33,66 @@ const Demo = {
     if (!o.ohneKollaps && chance(.5)) s.nach(zahl(45, 65), () => { if (D.phase === 'laeuft') this.umgekippt(s, 'A', 'In der Menge ist jemand zusammengebrochen.', 58, .22); });
     return D;
   },
+  // Lose Menge ohne Lager: Jahrmarkt, Zuschauer am Straßenrand, Passanten. Statt Krawall droht Panik.
+  lose(s, o = {}) {
+    const D = s.demo = { lose: true, t: 0, dauer: 1e9, T: {}, A: { n: o.name || 'Besucher', h: (o.a ?? 15) + 8 * s.e.verzug }, B: { n: '', h: 0 }, reihen: [], trenn: 0, trennSumme: 0, gruende: [], krawall: false, kT: 0, maxH: 0, pyro: [], phase: 'laeuft', druck: 0, kontakt: 0, opfer: 0, takt: 0, stufe: 0, ruhe: { A: -99, B: -99 }, durchN: 0, durchT: 0, menge: [], dicht: new Uint8Array(s.b * s.h), feld: o.feld || [2, 3, 43, 20] };
+    const [x0, y0, x1, y1] = D.feld, z = []; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (s.frei(this.X(s, x + .5), y + .5)) z.push([x + .5, y + .5]);
+    for (const [x, y] of mische(z).slice(0, o.n || 40)) D.menge.push({ g: 'A', hx: x, hy: y, x: this.X(s, x), y, ph: zahl(0, 6), v: zahl(.7, 1.3), blick: zahl(-3, 3), farbe: wahl(['#a8743f', '#6f7f5a', '#8c5a78', '#5f7e94', '#b39a62', '#7b6a94', '#d8d3c4', '#b5483f']), haar: wahl(['#2b211b', '#5a3d25', '#8b6a3e', '#c4b8a5']), schild: false, wT: zahl(4, 25) });
+    s.aufgabe({ l: 'Lautsprecherdurchsage machen', kurz: 'Durchsage machen', ziel: s.p(o.durchsage || (s.m.punkte.durchsage ? 'durchsage' : 'sammel')), dauer: 3, prio: 6, einmal: false, wenn: () => D.A.h >= 45 && !D.krawall && s.t > D.durchT, tun: p => { this.heiss(s, -Math.max(5, 13 - 2 * D.durchN++)); D.durchT = s.t + 12; s.zeichen.push({ art: 'laut', x: p.x, y: p.y, t: s.t }); s.sag('Durchsage: „Bitte bleiben Sie ruhig und gehen Sie langsam.“', p.einheit.name); } });
+    return D;
+  },
+  loseLage(s, w) {
+    const D = s.demo; D.dicht.fill(0); for (const m of D.menge) if (m.x > 0 && m.x < s.b && m.y > 0 && m.y < s.h) D.dicht[Math.floor(m.y) * s.b + Math.floor(m.x)] = 1;
+    const gr = [], plus = (t, v) => { gr.push([t, v]); D.A.h = klemme(D.A.h + v * w, 3, 100); }, waffe = s.leute.some(a => a.taeter && a.waffe && !a.gesichert && !a.weg_ && a.bekannt), krank = s.leute.filter(a => a.koerper && a.zuSehen && !a.weg_ && a.koerper.hp > 0 && !a.koerper.behandelt).length, wache = s.team().filter(p => POLI.includes(p.rolle) && p.zustand !== 'im Wagen').length;
+    if (waffe) plus('Bewaffneter Täter in der Menge', 1.6); if (s.brennt) plus('Feuer in der Nähe', .8); if (krank) plus('Verletzte warten auf Hilfe', .25 * Math.min(3, krank)); if (D.enge > 0) plus(D.engeText || 'Gedränge', D.enge); if (wache && !waffe) plus('Polizei ist sichtbar da', -Math.min(.6, .1 * wache)); if (!waffe && !s.brennt && !(D.enge > 0)) plus('Die Leute beruhigen sich', -.3);
+    D.gruende = gr.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4); const m = D.A.h, stufe = this.stufe(m); D.maxH = Math.max(D.maxH, m); if (stufe > D.stufe && !D.krawall) { Runden.halt(s, `Die Menge wird ${['', 'unruhig', 'panisch', 'gefährlich'][stufe]}.`); s.sag(['', 'Die Leute werden unruhig.', 'Die Ersten rennen!', 'Gleich bricht Panik aus!'][stufe], s.sprecher()); } D.stufe = stufe;
+    if (m >= 96 && !D.krawall) { D.krawall = true; D.raeumen = true; s.note(-.22, 'In der Menge brach Panik aus'); Runden.halt(s, 'Panik!'); s.sag('Panik! Alle rennen los!', s.sprecher()); this.umgekippt(s, 'A', 'Jemand wurde umgerannt.', 60, .2); s.nach(12, () => { D.krawall = false; D.A.h = 45; }); }
+    this.zurueckInMenge(s);
+  },
+  // ---------- Einzelne aus der Menge ansprechen ----------
+  finde(s, x, y, r = .5) { let b = null, d = r; for (const m of s.demo.menge) { const q = Math.hypot(m.x - x, m.y - y); if (q < d && s.sieht(m.x, m.y)) { d = q; b = m; } } return b; },
+  heraus(s, m) {
+    const D = s.demo, i = D.menge.indexOf(m); if (i < 0) return m.person; D.menge.splice(i, 1); let a = m.person;
+    if (!a) { a = s.zivil(D.lose ? 'Besucher' : m.g === 'A' ? D.T.wortA || 'Demonstrant' : D.T.wortB || 'Gegendemonstrant', [m.x, m.y], { bekannt: true, zufaellig: true, farbe: m.farbe, haar: m.haar, stress: klemme(20 + D[m.g].h * .6, 20, 78), ...m.extra }); a.namenlos = (chance(.5) ? 'Frau ' : 'Herr ') + kopf(); a.ausMenge = m; a.herde = m.g; m.person = a; }
+    else { Object.assign(a, s.freieZelle(m.x, m.y, a)); s.leute.push(a); }
+    a.zuletzt = s.t; a.zuSehen = true; a.weg = []; return a;
+  },
+  zurueckInMenge(s) { const D = s.demo; for (const a of s.leute.filter(a => a.ausMenge && a.zustand === 'steht' && !a.taeter && !a.koerper && !a.folgt && !a.geht && !a.weg_ && s.t - a.zuletzt > 9)) { if (UI.menueZiel === a || s.leute.some(q => q.auftrag && q.auftrag.a.ziel === a || q.plan && q.plan.some(c => c.a && c.a.ziel === a))) continue; const m = a.ausMenge; m.x = a.x; m.y = a.y; s.leute.splice(s.leute.indexOf(a), 1); D.menge.push(m); } },
+  // Die Menge schaut zu: Wie du mit Einzelnen umgehst, ändert die Stimmung
+  reaktion(s, a, id, gut) {
+    const D = s.demo, g = a.herde || a.lager; if (!g || D.phase !== 'laeuft') return; const r = Handeln.grund(a), d = { reden: -1.5, ruhig: -3, frag: -.5, helfen: -3, such: r ? 0 : 4, ausweis: r ? 0 : 1.5, fesseln: r ? -3 : 11, loesen: -5, wagen: r ? -3 : 6, weg: 1 }[id] || 0; this.heiss(s, gut ? d : 1, g);
+  },
+
   mitglied(s, g, wo = 'vorn') { const l = s.demo.menge.filter(m => m.g === g && s.frei(m.x, m.y) && m.x > 1 && m.x < s.b - 1).sort((a, b) => (g === 'A' ? 1 : -1) * (b.hx - a.hx)); if (!l.length) return null; const n = Math.ceil(l.length / 3); return wahl(wo === 'vorn' ? l.slice(0, n) : wo === 'hinten' ? l.slice(-n) : l); },
   umgekippt(s, g, text, hp = 62, rate = .2) {
     const D = s.demo, m = this.mitglied(s, g, 'egal'); if (!m) return null; D.menge.splice(D.menge.indexOf(m), 1); const a = s.zivil((chance(.5) ? 'Frau ' : 'Herr ') + kopf(), [m.x, m.y], { bekannt: true, farbe: m.farbe, haar: m.haar });
     s.sag(text, s.sprecher()); s.patient(a, hp, rate); s.brauche('rtw', 'Wir brauchen einen Rettungswagen auf dem Platz.'); return a;
   },
   stoerer(s, g, name, o = {}) {
-    const D = s.demo, m = this.mitglied(s, g, o.wo || 'vorn'); if (!m) return null; D.menge.splice(D.menge.indexOf(m), 1);
+    const D = s.demo; let m = o.m || this.mitglied(s, g, o.wo || 'vorn'); if (!m) return null; if (D.menge.includes(m)) D.menge.splice(D.menge.indexOf(m), 1); else if (m.person) { m.x = m.person.x; m.y = m.person.y; m.person.weg_ = true; }
     const a = s.zivil(name, [m.x, m.y], { bekannt: true, farbe: '#17191d', haar: '#0b0c0e', lager: g }); s.taeter(a, { stress: 60, mild: .04, wurfT: s.t + zahl(5, 9), ...(o.flieht ? { flieht: s.p('flucht') } : {}) });
     a.beiGefasst = () => { const n = s.team().filter(p => abst(p, a) < 4).length; this.heiss(s, n > 1 ? -13 : -6, g); s.note(.05, `${name} festgenommen`); };
     a.beiFlucht = () => { this.heiss(s, -4, g); s.note(-.06, `${name} entkommen`); s.sag(`${name} ist in den Seitenstraßen verschwunden.`, s.sprecher()); }; return a;
   },
   // Bei einer zugespitzten Lage: Aufruhr mit Rädelsführern
   kippt(s) {
-    const D = s.demo; D.krawall = true; D.kT = 0; D.wurfT = s.t + 2; s.note(-.2, 'Die Kundgebung ist in Krawall umgeschlagen'); Runden.halt(s, 'Die Lage kippt!'); s.sag('Flaschen fliegen! Hier kippt es gerade!', s.sprecher());
+    const D = s.demo; D.krawall = true; D.kT = 0; D.wurfT = s.t + 2; s.note(-.2, 'Die Lage ist in Krawall umgeschlagen'); Runden.halt(s, 'Die Lage kippt!'); s.sag('Flaschen fliegen! Hier kippt es gerade!', s.sprecher());
     const g = D.A.h > D.B.h ? 'A' : 'B', namen = ['Rädelsführer', 'Steinewerfer'], da = this.aktive(s).length; for (let i = da; i < 2; i++) this.stoerer(s, i ? g : g === 'A' ? 'B' : 'A', namen[i]);
     if (Spiel.freie('grukw').length) s.brauche('grukw', 'Wir brauchen dringend einen weiteren Gruppenwagen.', true); if (Spiel.freie('rtw').length) s.brauche('rtw', 'Und einen Rettungswagen in Bereitschaft.');
     s.frage('Der Platz ist im Aufruhr. Wie gehen wir vor?', [
-      { l: 'Versammlung auflösen, Friedliche gehen lassen', fn: () => { D.raeumen = true; this.heiss(s, -12); s.sag('Die Versammlung ist aufgelöst. Viele gehen schon.', s.sprecher()); } },
-      { l: 'Nur die Störer herausholen, Kundgebung läuft weiter', fn: () => { D.gezielt = true; this.heiss(s, -5); s.sag('Verstanden, wir holen nur die Störer raus.', s.sprecher()); } },
+      { l: 'Alles beenden, Friedliche gehen lassen', fn: () => { D.raeumen = true; this.heiss(s, -12); s.sag('Schluss für heute. Viele gehen schon.', s.sprecher()); } },
+      { l: 'Nur die Störer herausholen, der Rest darf bleiben', fn: () => { D.gezielt = true; this.heiss(s, -5); s.sag('Verstanden, wir holen nur die Störer raus.', s.sprecher()); } },
       { l: 'Kräfte zurückhalten und abwarten', fn: () => { this.heiss(s, -9); s.note(-.1, 'Im Krawall nur abgewartet'); s.sag('Wir halten Abstand. Die Störer machen aber weiter.', s.sprecher()); } }], { vorsicht: 0, zeit: 20 });
   },
-  beruhigt(s) { const D = s.demo; D.krawall = false; D.dauer = Math.min(D.dauer, D.t + 8); s.note(D.gezielt ? .15 : .1, D.gezielt ? 'Störer gezielt herausgeholt, Kundgebung gerettet' : 'Krawall beendet'); Runden.halt(s, 'Die Lage beruhigt sich.'); s.sag('Es wird wieder ruhiger.', s.sprecher()); },
+  beruhigt(s) { const D = s.demo; D.krawall = false; D.dauer = Math.min(D.dauer, D.t + 8); s.note(D.gezielt ? .15 : .1, D.gezielt ? 'Störer gezielt herausgeholt, die Friedlichen durften bleiben' : 'Krawall beendet'); Runden.halt(s, 'Die Lage beruhigt sich.'); s.sag('Es wird wieder ruhiger.', s.sprecher()); },
 
   // ---------- Ein Rechenschritt ----------
   schritt(s, dt) {
-    const D = s.demo; D.t += dt; D.takt -= dt; if (D.takt <= 0) { const w = .4 - D.takt; D.takt = .4; this.lage(s, w); if (s.fertig) return; }
+    const D = s.demo; D.t += dt; D.takt -= dt; if (D.takt <= 0) { const w = .4 - D.takt; D.takt = .4; if (D.lose) this.loseLage(s, w); else this.lage(s, w); if (s.fertig) return; }
     this.laufen(s, dt);
   },
   lage(s, w) {
-    const D = s.demo, X = x => this.X(s, x), wache = s.team().filter(p => ['pol', 'bepo', 'sek'].includes(p.rolle) && p.zustand !== 'im Wagen');
+    const D = s.demo, X = x => this.X(s, x), wache = s.team().filter(p => POLI.includes(p.rolle) && p.zustand !== 'im Wagen');
     D.dicht.fill(0); for (const m of D.menge) { const k = Math.floor(m.y) * s.b + Math.floor(m.x); if (m.x > 0 && m.x < s.b) D.dicht[k] = 1; }
     // Welche Reihen zwischen den Lagern sind gedeckt?
     const N = this.UNTEN - this.OBEN + 1, steht = wache.filter(p => !p.weg.length && Math.abs(X(p.x) - this.MITTE) < 4.2); let c = 0;
@@ -75,6 +105,7 @@ const Demo = {
       plus('Grundspannung', .26);
       if (D.trenn >= .75) plus('Kette trennt die Lager', -.22); else if (D.t > 14) plus('Lücke zwischen den Lagern', (1 - D.trenn) * 1.15);
       if (kontakt) { plus('Die Lager geraten aneinander', 2.4); D.kontakt += w; if (D.kontakt > 6 && D.opfer < 3) { D.kontakt = 0; D.opfer++; s.note(-.08, 'Verletzte beim Zusammenstoß der Lager'); this.umgekippt(s, chance(.5) ? 'A' : 'B', 'Handgemenge! Eine Person liegt am Boden.'); } }
+      if (D.enge > 0) plus(D.engeText || 'Gedränge', D.enge);
       if (st.length) for (const g of ['A', 'B']) { const n = st.filter(a => a.lager === g).length; if (n) plus(n > 1 ? 'Störer in der Menge' : 'Ein Störer in der Menge', .8 * n, g); }
       for (const g of ['A', 'B']) { let n = 0; for (const p of wache) if (!p.auftrag && !p.weg.length && D.menge.filter(m => m.g === g && Math.hypot(m.x - p.x, m.y - p.y) < 1.8).length >= 3) n += p.rolle === 'pol' ? .5 : 1; if (n > 1.5) plus('Zu viele Kräfte mitten in der Menge', Math.min(1.8, (n - 1) * .4), g); }
       for (const g of ['A', 'B']) if (s.t - D.ruhe[g] < 25) plus(g === 'A' ? 'Gespräch mit der Leiterin wirkt' : 'Gespräch mit der Gegendemo wirkt', -.45, g);
@@ -91,10 +122,10 @@ const Demo = {
       if (m < 62 && !st.length) this.beruhigt(s); else if (D.kT > 95) { s.note(-.3, 'Der Krawall ließ sich nicht mehr einfangen'); s.schluss('Kräfte aus den Nachbarstädten übernehmen und räumen den Platz.'); return; }
     }
     for (const p of s.team()) if (p.auto && p.zustand !== 'im Wagen') this.auto(s, p, st);
-    this.ende(s, w, st);
+    this.zurueckInMenge(s); this.ende(s, w, st);
   },
   wurf(s, a, wache, f) {
-    const z = wache.map(p => [p, abst(p, a)]).filter(q => q[1] < 13).sort((x, y) => x[1] - y[1])[ganz(0, 1)]?.[0]; if (!z) return; const trifft = chance((z.rolle === 'bepo' ? .035 : z.rolle === 'sek' ? .03 : .11) * f);
+    const z = wache.map(p => [p, abst(p, a)]).filter(q => q[1] < 13).sort((x, y) => x[1] - y[1])[ganz(0, 1)]?.[0]; if (!z) return; const trifft = chance((z.rolle === 'bepo' ? .035 : z.rolle === 'sek' ? .03 : .11) * f * P.gefahr);
     s.zeichen.push({ art: 'wurf', x: a.x, y: a.y, zx: z.x + (trifft ? 0 : zahl(-1.2, 1.2)), zy: z.y + (trifft ? 0 : zahl(-1, 1)), t: s.t }); if (trifft) { s.verletzen(z, a); z.freiRd = true; }
   },
   // Ohne Führung: Gruppenwagen stellen die Kette, zwei Kräfte gehen auf jeden Störer
@@ -109,18 +140,23 @@ const Demo = {
   ende(s, w, st) {
     const D = s.demo;
     if (D.phase === 'laeuft') {
-      if (D.t < D.dauer || D.krawall || s.fragen.length || D.druck > 0 || (st.length || this.max(D) >= 75) && D.t < 210) return; D.phase = 'frage'; s.flags.heiss = false; s.sag('Die Kundgebung ist zu Ende. Jetzt wollen alle nach Hause.', s.sprecher());
+      if (D.t < D.dauer || D.krawall || s.fragen.length || D.druck > 0 || (st.length || this.max(D) >= 75) && D.t < 210) return; D.phase = 'frage'; s.flags.heiss = false; s.sag(D.T.aus, s.sprecher());
       s.frage('Wie sollen die Leute abreisen?', [
-        { l: 'Erst die Gegendemo, danach die Demo', fn: () => { D.phase = 'abreise'; D.abT = 0; D.weg = { B: 0, A: 6 }; s.sag('Getrennte Abreise läuft.', s.sprecher()); } },
-        { l: 'Alle gleichzeitig, dann ist schnell Ruhe', fn: () => { D.phase = 'abreise'; D.abT = 0; D.weg = { A: 0, B: 0 }; if (D.trenn < .6) { s.note(-.12, 'Lager bei der Abreise nicht getrennt'); this.umgekippt(s, 'B', 'An der Haltestelle gibt es eine Schlägerei!'); } else s.sag('Die Kette hält die Lager auch beim Gehen auseinander.', s.sprecher()); } }], { vorsicht: 0 });
+        { l: D.T.abfahrt[0], fn: () => { D.phase = 'abreise'; D.abT = 0; D.weg = { B: 0, A: 6 }; s.sag('Getrennte Abreise läuft.', s.sprecher()); } },
+        { l: D.T.abfahrt[1], fn: () => { D.phase = 'abreise'; D.abT = 0; D.weg = { A: 0, B: 0 }; if (D.trenn < .6) { s.note(-.12, 'Lager bei der Abreise nicht getrennt'); this.umgekippt(s, 'B', 'An der Haltestelle gibt es eine Schlägerei!'); } else s.sag('Die Kette hält die Lager auch beim Gehen auseinander.', s.sprecher()); } }], { vorsicht: 0 });
     } else if (D.phase === 'abreise') {
       D.abT += w; const krank = s.leute.some(a => !a.einheit && a.koerper && a.koerper.hp > 0 && !a.weg_ && a.zustand !== 'gefesselt'); if (D.abT < 13 || krank && D.abT < 75) return;
-      if (D.maxH < 55) s.note(.12, 'Die Stimmung blieb die ganze Zeit im Griff'); if (D.trennSumme / (D.trennZeit || 1) >= .7) s.note(.08, 'Lager sauber getrennt'); s.schluss('Der Platz ist leer. Kundgebung beendet.');
+      if (D.maxH < 55) s.note(.12, 'Die Stimmung blieb die ganze Zeit im Griff'); if (D.trennSumme / (D.trennZeit || 1) >= .7) s.note(.08, 'Lager sauber getrennt'); s.schluss(D.T.leer);
     }
   },
   // ---------- Bewegung der Menge ----------
   laufen(s, dt) {
     const D = s.demo, N = this.OBEN, frei = (x, y) => x < 0 || x >= s.b || s.frei(x, y), stoert = s.leute.filter(a => !a.weg_ && a.zustand !== 'im Wagen');
+    if (D.lose) { for (const m of D.menge) {
+        let v = m.v; m.wT -= dt; const flieh = D.raeumen || D.A.h > 72 && m.ph > 2.5; if (flieh) { v = 2.7; m.hx = m.hx < s.b / 2 ? -4 : s.b + 4; m.wT = 9; } else if (m.wT <= 0) { m.wT = zahl(6, 26); const [x0, y0, x1, y1] = D.feld, nx = klemme(m.hx + zahl(-6, 6), x0, x1), ny = klemme(m.hy + zahl(-4, 4), y0, y1 - .5); if (frei(this.X(s, nx), ny)) { m.hx = nx; m.hy = ny; } }
+        const tx = this.X(s, m.hx), dx = tx - m.x, dy = m.hy - m.y, d = Math.hypot(dx, dy); m.geht = d > .3; if (m.geht) { const q = Math.min(1, v * dt / d), nx = m.x + dx * q, ny = m.y + dy * q; if (frei(nx, ny)) { m.x = nx; m.y = ny; } else if (frei(m.x, ny)) m.y = ny; else if (frei(nx, m.y)) m.x = nx; else { m.wT = Math.min(m.wT, .4); if (flieh) { const w = m.ph > 3 ? 1 : -1; if (frei(m.x, m.y + w * v * dt)) m.y += w * v * dt; } } m.blick = Math.atan2(dy, dx); }
+        for (const p of stoert) { const ex = m.x - p.x, ey = m.y - p.y, e = Math.hypot(ex, ey); if (e < .95 && e > .01) { const f = (.95 - e) * Math.min(1, dt * 8), nx = m.x + ex / e * f, ny = m.y + ey / e * f; if (frei(nx, ny)) { m.x = nx; m.y = ny; } } }
+      } D.menge = D.menge.filter(m => m.x > -3 && m.x < s.b + 3); return; }
     for (const m of D.menge) {
       const G = D[m.g], ri = m.g === 'A' ? 1 : -1, vorn = klemme(m.g === 'A' ? (m.hx - 7) / 13 : (37 - m.hx) / 9, .25, 1), zu = D.reihen[klemme(Math.floor(m.hy) - N, 0, 16)]; let tx, ty = m.hy + Math.sin(D.t * .5 + m.ph) * .25, v = m.v;
       if (D.phase === 'abreise' && D.abT >= D.weg[m.g] || D.raeumen && m.ph > 2.6) { tx = m.g === 'A' ? -4 : s.b + 4; ty = klemme(m.hy, 4.5, 19.5); v = 2.6; }
@@ -139,8 +175,9 @@ const Demo = {
   // ---------- Anzeige ----------
   tafel(s) {
     const D = s.demo, balken = G => { const st = D.krawall ? 3 : this.stufe(G.h), w = Math.round(G.h / 4) * 4; return `<div><span>${G.n}<b>${D.krawall ? 'Krawall' : this.STUFEN[st]}</b></span><u><i class="h${st}" style="width:${w}%"></i></u></div>`; };
+    if (D.lose) return `<h3>Stimmung</h3><div class="lage"><div><span>${D.A.n}<b>${D.krawall ? 'Panik' : ['ruhig', 'unruhig', 'panisch', 'kurz vor Panik'][this.stufe(D.A.h)]}</b></span><u><i class="h${this.stufe(D.A.h)}" style="width:${Math.round(D.A.h / 4) * 4}%"></i></u></div><ul>${D.gruende.map(([t, v]) => `<li class="${v > 0 ? 'minus' : 'plus'}"><b>${v > 1.2 ? '▲▲' : v > 0 ? '▲' : '▼'}</b>${t}</li>`).join('')}</ul></div>`;
     const pfeil = v => v > 1.2 ? '▲▲' : v > 0 ? '▲' : '▼'; const rest = Math.max(0, D.dauer - D.t);
-    return `<h3>Stimmung</h3><div class="lage">${balken(D.A)}${balken(D.B)}<p><small>${D.phase !== 'laeuft' ? 'Abreise' : D.krawall ? 'Störer festnehmen, Durchsagen machen, Kette halten' : rest > 0 ? `Kundgebung noch etwa ${mmss(Math.ceil(rest / 5) * 5)}` : 'Kundgebung endet, sobald es ruhig ist'}. Lager zu ${Math.round(D.trenn * 10) * 10} % getrennt.</small></p>${D.phase === 'laeuft' ? `<ul>${D.gruende.map(([t, v]) => `<li class="${v > 0 ? 'minus' : 'plus'}"><b>${pfeil(v)}</b>${t}</li>`).join('')}</ul>` : ''}</div>`;
+    return `<h3>Stimmung</h3><div class="lage">${balken(D.A)}${balken(D.B)}<p><small>${D.phase !== 'laeuft' ? 'Abreise' : D.krawall ? 'Störer festnehmen, Durchsagen machen, Kette halten' : rest > 0 ? `Noch etwa ${mmss(Math.ceil(rest / 5) * 5)}` : 'Ende, sobald es ruhig ist'}. Lager zu ${Math.round(D.trenn * 10) * 10} % getrennt.</small></p>${D.phase === 'laeuft' ? `<ul>${D.gruende.map(([t, v]) => `<li class="${v > 0 ? 'minus' : 'plus'}"><b>${pfeil(v)}</b>${t}</li>`).join('')}</ul>` : ''}</div>`;
   },
 };
 
@@ -160,8 +197,9 @@ TYPEN.demo = {
       } },
     { id: 'pyro', art: 'gross', geld: 2600, w: 'Zwei Vermummte nutzten die Kundgebung, um Pyrotechnik zu zünden.', vz: 'Die zwei mit den schwarzen Kapuzen trotz des warmen Wetters.', a: [['Schwer zu sagen. Der Platz ist voll.', 'u'], ['Ja, aber die sind harmlos.', 'r'], ['Davon weiß ich nichts.', 'u'], ['Noch gut, es laufen Reden.', 'r'], ['Zwei mit schwarzen Kapuzen, dabei ist es doch warm.', 'r']],
       start(s) {
-        const D = Demo.basis(s, { a: 26, b: 28, tippA: 'Die Leiterin kennt die zwei in Schwarz nicht. Sie gehören nicht dazu.' }); s.nach(20, () => {
-          const a = Demo.stoerer(s, 'A', 'Vermummter', { wo: 'hinten' }), b = Demo.stoerer(s, 'A', 'Zweiter Vermummter', { wo: 'vorn', flieht: true }); for (const q of [a, b]) if (q) D.pyro.push({ x: q.x, y: q.y, t: D.t }); Demo.heiss(s, 13); Runden.halt(s, 'Pyrotechnik in der Menge!'); s.sag('Zwei Vermummte zünden Fackeln mitten in der Menge!', s.sprecher());
+        const D = Demo.basis(s, { a: 26, b: 28, tippA: 'Die Leiterin kennt die zwei in Schwarz nicht. Schaut sie euch an, bevor etwas passiert.' }), dunkel = ['hinten', 'vorn'].map(w => { let m = Demo.mitglied(s, 'A', w); for (let i = 0; m && m.extra && i < 20; i++) m = Demo.mitglied(s, 'A', w); if (m) { m.farbe = '#17191d'; m.haar = '#0b0c0e'; m.schild = false; m.extra = { dabei: [{ n: 'Pyrotechnik', schlimm: true }], stress: 58, zufaellig: false }; } return m; }); s.nach(26, () => {
+          const weg = m => !m || m.person && (m.person.gefunden || m.person.weg_ || m.person.geht || m.person.zustand === 'gefesselt'), [m1, m2] = dunkel; if (weg(m1) && weg(m2)) { s.note(.2, 'Pyrotechnik gefunden, bevor sie brannte'); s.sag('Alles ruhig. Die zwei können nichts mehr zünden.', s.sprecher()); return; }
+          const a = weg(m1) ? null : Demo.stoerer(s, 'A', 'Vermummter', { m: m1 }), b = weg(m2) ? null : Demo.stoerer(s, 'A', 'Zweiter Vermummter', { m: m2, flieht: true }); for (const q of [a, b]) if (q) D.pyro.push({ x: q.x, y: q.y, t: D.t }); Demo.heiss(s, 13); Runden.halt(s, 'Pyrotechnik in der Menge!'); s.sag('Vermummte zünden Fackeln mitten in der Menge!', s.sprecher());
           s.nach(9, () => { if (D.phase === 'laeuft') Demo.umgekippt(s, 'A', 'Jemand hat den Rauch eingeatmet und bekommt schlecht Luft.', 60, .22); });
         });
       } },

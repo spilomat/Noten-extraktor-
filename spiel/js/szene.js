@@ -2,15 +2,15 @@
 // Einsatzstelle: Regeln für Bewegung, Sicht, Türen, Feuer, Rauch, Patienten und Täter.
 // Läuft auch ohne Bild, damit abgegebene Einsätze nach denselben Regeln ablaufen.
 
-const WAGEN_L = { fustw: 4.6, nef: 4.6, rtw: 6, hlf: 7.4, sek: 5.6, grukw: 5.8 };
-const TEMPO_ROLLE = { pol: 2.6, bepo: 2.4, sek: 2.4, psch: 2.2, rd: 2.3, na: 2.3, fw: 2.2, ziv: 1.5 };
+const WAGEN_L = { fustw: 4.6, nef: 4.6, rtw: 6, hlf: 7.4, sek: 5.6, grukw: 5.8, hund: 4.8, ent: 6 };
+const TEMPO_ROLLE = { pol: 2.6, bepo: 2.4, hf: 2.7, ent: 1.9, sek: 2.4, psch: 2.2, rd: 2.3, na: 2.3, fw: 2.2, ziv: 1.5 };
 let laufNr = 1;
 
 class Szene {
   constructor(einsatz, ort, spiegel) {
     this.e = einsatz; this.m = Orte.bauen(ort, spiegel); this.ort = ort; this.t = 0;
     const { b, h } = this.m; this.b = b; this.h = h;
-    this.leute = []; this.aufgaben = []; this.funk = []; this.uhren = []; this.fragen = []; this.flags = {}; this.wagen = [];
+    this.leute = []; this.ziele = []; this.aufgaben = []; this.funk = []; this.uhren = []; this.fragen = []; this.flags = {}; this.wagen = [];
     this.gesehen = new Uint8Array(b * h * 4); this.sichtbar = new Uint8Array(b * h * 4);
     this.feuer = new Float32Array(b * h); this.rauch = new Float32Array(b * h); this.brennt = false;
     this.qual = 1; this.noten = []; this.fertig = false; this.bedarf = new Set(); this.taktisch = false; this.sicher = true; this.suche = false; this.sichtT = 0; this.kiT = 0; this.spritzer = []; this.zeichen = [];
@@ -46,17 +46,30 @@ class Szene {
   note(d, text) { this.qual += d; this.noten.push([d, text]); }
   zivil(name, wo, o = {}) {
     const p = Array.isArray(wo) ? { x: wo[0], y: wo[1] } : this.p(wo);
-    const a = { id: laufNr++, name, rolle: 'ziv', x: p.x, y: p.y, weg: [], blick: Math.PI / 2, zustand: 'steht', farbe: wahl(['#a8743f', '#6f7f5a', '#8c5a78', '#5f7e94', '#b39a62', '#7b6a94']), haar: wahl(['#2b211b', '#5a3d25', '#8b6a3e', '#c4b8a5']), v: 1.5, bekannt: false, stress: 40, ...o };
+    const a = { id: laufNr++, name, rolle: 'ziv', x: p.x, y: p.y, weg: [], getan: {}, blick: Math.PI / 2, zustand: 'steht', farbe: wahl(['#a8743f', '#6f7f5a', '#8c5a78', '#5f7e94', '#b39a62', '#7b6a94']), haar: wahl(['#2b211b', '#5a3d25', '#8b6a3e', '#c4b8a5']), v: 1.5, bekannt: false, stress: 40, ...o };
     Object.assign(a, this.freieZelle(a.x, a.y, a)); this.leute.push(a); return a;
   }
   patient(a, hp, rate, o = {}) { a.koerper = { hp, rate, untersucht: false, behandelt: false, na: false, stillstand: false, ...o }; if (o.liegt !== false) a.zustand = 'liegt'; a.weg = []; this.aufgabenPatient(a); if (this.t > 1) Runden.halt(this, `${a.name} braucht Hilfe.`); return a; }
-  aufgabe(o) { const a = { id: laufNr++, rolle: ['pol'], r: 1.5, dauer: 3, prio: 5, wenn: () => true, tun: () => {}, einmal: true, fertig: false, ...o }; if (a.rolle.includes('pol') && !a.rolle.includes('bepo')) a.rolle = [...a.rolle, 'bepo']; this.aufgaben.push(a); return a; }
+  bau(o) { const a = { id: laufNr++, rolle: ['pol'], r: 1.5, dauer: 3, prio: 5, wenn: () => true, tun: () => {}, einmal: true, fertig: false, ...o }; if (a.rolle.includes('pol') && !a.rolle.includes('bepo')) a.rolle = [...a.rolle, 'bepo', 'hf']; return a; }
+  aufgabe(o) { const a = this.bau(o); this.aufgaben.push(a); return a; }
+  // Grundhandlung als sichtbare Aufgabe: gilt als erledigt, sobald sie irgendwer getan hat
+  sollte(a, id, o = {}) { Handeln.fuelle(this, a); const V = Handeln.V[id]; return this.aufgabe({ l: o.l || `${a.name}: ${V.kurz}`, kurz: V.kurz, rolle: o.rolle || V.rolle, ziel: a, r: V.r, dauer: V.dauer, prio: o.prio || 7, einmal: false, verb: id, wenn: () => !a.getan[id] && V.geht(this, a) && (!o.wenn || o.wenn()), tun: p => Handeln.mach(this, a, id, p) }); }
+  // Ziele: Sind alle erreicht, ist der Einsatz vorbei
+  // Notausgang: Der Einsatzleiter bricht ab. Je mehr offen bleibt, desto teurer.
+  abbruch() {
+    const krank = this.leute.some(a => a.koerper && !a.weg_ && a.koerper.hp > 0 && !a.koerper.behandelt), wild = this.gegner && this.gegner.waffe && !this.gegner.gesichert || this.brennt || this.demo && this.demo.krawall, preis = wild || krank ? .6 : .2;
+    this.frage(wild ? 'Hier ist noch Gefahr. Wirklich abrücken?' : krank ? 'Hier braucht noch jemand Hilfe. Wirklich abrücken?' : 'Alles stehen lassen und abrücken?', [{ l: 'Ja, Einsatz beenden', fn: () => { this.note(-preis, 'Einsatz vorzeitig beendet'); this.schluss('Der Einsatz wurde vorzeitig beendet.'); } }, { l: 'Nein, wir bleiben', fn: () => {} }], { vorsicht: 1 });
+  }
+  ziel(l, ok) { const z = { l, ok, da: false }; this.ziele.push(z); return z; }
+  zielePruefen(dt) { if (!this.ziele.length || this.haelt || this.fragen.length) { this.zielT = 0; return; } let alle = true; for (const z of this.ziele) { const d = !!z.ok(); if (d && !z.da) Ton.piep(880, .08); z.da = d; if (!d) alle = false; } this.zielT = alle ? (this.zielT || 0) + dt : 0; if (this.zielT > 1.6) this.schluss(typeof this.ende === 'function' ? this.ende() : this.ende || 'Einsatz beendet.'); }
+  passant(name, wo, o = {}) { return this.zivil(name, wo, { bekannt: true, zufaellig: true, stress: ganz(20, 45), ...o }); }
+  auto(id) { return this.m.deko.find(d => d.art === 'auto' && d.id === id); }
   frage(text, wahlen, o = {}) { this.fragen.push({ id: laufNr++, text, wahlen, rest: o.zeit || 40, zeit: o.zeit || 40, vorsicht: o.vorsicht ?? 0, wer: o.wer || this.sprecher() }); Spiel.frageNeu(this.e); Runden.halt(this, 'Deine Entscheidung ist gefragt.'); }
   antwort(i) { const f = this.fragen.shift(); if (!f) return; this.sag('Verstanden: ' + f.wahlen[i].l, 'Leitstelle'); f.wahlen[i].fn(); }
   sprecher() { const a = this.team().find(x => x.rolle !== 'psch'); return a ? a.einheit.name : 'Einsatzstelle'; }
-  brauche(art, text, mehr = false) { if (this.fertig || this.bedarf.has(art) || !mehr && this.e.einheiten.some(u => u.art === art && (u.status === 3 || (u.status === 4 && this.leute.some(q => q.einheit === u && !q.verletzt))))) return; this.bedarf.add(art); this.sag(text, this.sprecher()); Spiel.anfrage(this.e, art, text); }
+  brauche(art, text, mehr = false) { if (this.fertig || this.bedarf.has(art) || !mehr && this.e.einheiten.some(u => u.art === art && (u.status === 3 || (u.status === 4 && this.leute.some(q => q.einheit === u && !q.verletzt))))) return; this.bedarf.add(art); this.sag(text, this.sprecher()); Spiel.anfrage(this.e, art, text, mehr); }
   schluss(text) {
-    if (this.fertig) return; this.fertig = true; this.fragen = [];
+    if (this.fertig) return; Handeln.abrechnen(this); this.fertig = true; this.fragen = [];
     if (text) this.sag(text, this.sprecher()); Spiel.einsatzFertig(this.e);
   }
   team(r) { return this.leute.filter(a => a.einheit && !a.weg_ && !a.verletzt && (!r || a.rolle === r)); }
@@ -117,7 +130,7 @@ class Szene {
         }
       }
     }
-    for (const a of this.leute) if (!a.einheit) { a.zuSehen = this.sieht(a.x, a.y); if (a.zuSehen && !a.bekannt) { a.bekannt = true; Runden.halt(this, `${a.name} entdeckt.`); a.erstSicht = this.t; if (a.beiSicht) a.beiSicht(a); } if (a.zuSehen) { if (a.taeter && !a.gesichert && !a.aufgegeben && this.t - (a.sahT ?? this.t) > 2.5) Runden.halt(this, `${a.name} ist wieder zu sehen.`); a.sahT = this.t; a.lx = a.x; a.ly = a.y; } }
+    for (const a of this.leute) if (!a.einheit) { a.zuSehen = !a.versteckt && this.sieht(a.x, a.y); if (a.zuSehen && !a.bekannt) { a.bekannt = true; Runden.halt(this, `${a.name} entdeckt.`); a.erstSicht = this.t; if (a.beiSicht) a.beiSicht(a); } if (a.zuSehen) { if (a.taeter && !a.gesichert && !a.aufgegeben && this.t - (a.sahT ?? this.t) > 2.5) Runden.halt(this, `${a.name} ist wieder zu sehen.`); a.sahT = this.t; a.lx = a.x; a.ly = a.y; } }
     for (const r of this.m.raeume) if (!r.klar) { let c = 0, n = 0; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { n++; if (this.gesehen[(y * 2) * B + x * 2]) c++; } if (c / n > .62) r.klar = true; }
   }
   sieht(x, y) { return !!this.sichtbar[Math.floor(y * 2) * this.b * 2 + Math.floor(x * 2)]; }
@@ -125,7 +138,7 @@ class Szene {
 
   // ---------- Aufgaben ----------
   ortVon(a) { const z = typeof a.ziel === 'function' ? a.ziel() : a.ziel; return z; }
-  offen(rolle) { return this.aufgaben.filter(a => !a.fertig && (!rolle || a.rolle.includes(rolle)) && (!a.ziel.rolle || a.ziel.bekannt || a.ziel.einheit) && a.wenn(this)); }
+  offen(rolle) { return this.aufgaben.filter(a => !a.fertig && (!rolle || a.rolle.includes(rolle)) && (!a.ziel.rolle || a.ziel.bekannt && !a.ziel.versteckt || a.ziel.einheit) && a.wenn(this)); }
   zuteilen(p, a) {
     if (p.zustand === 'im Wagen') return; p.kette = false; p.stellung = false; p.freigabe = false; p.loescht = false; p.auftrag = { a, rest: a.dauer * (a.schnell ? a.schnell() : 1), ganz: a.dauer }; this.zumZiel(p);
   }
@@ -142,12 +155,12 @@ class Szene {
   autoWaehlen(p) {
     const vergeben = new Set(this.leute.filter(q => q.auftrag && q !== p).map(q => q.auftrag.a));
     // Bewaffneter Täter: erst auf die Entscheidung warten, und Streifen lassen dem SEK den Vortritt
-    const lage = this.taktisch && !this.sicher, sek = this.leute.some(q => q.rolle === 'sek' && !q.verletzt) || this.e.einheiten.some(u => u.art === 'sek'), halt = lage && (this.fragen.length > 0 || ((p.rolle === 'pol' || p.rolle === 'bepo') && sek));
+    const lage = this.taktisch && !this.sicher, sek = this.leute.some(q => q.rolle === 'sek' && !q.verletzt) || this.e.einheiten.some(u => u.art === 'sek'), halt = lage && (this.fragen.length > 0 || (['pol', 'bepo', 'hf'].includes(p.rolle) && sek));
     let best = null, bw = 1e9;
     for (const a of this.offen(p.rolle)) { if (a.kette) continue; if (halt && a.ziel.taeter && a.ziel.waffe && a.kurz !== 'Festnehmen') continue; if (halt && a.tuer) continue; if (a.prio <= 0 || (vergeben.has(a) && !a.mehrere)) continue; const z = this.ortVon(a), schwer = a.ziel.koerper ? (100 - a.ziel.koerper.hp) * .28 : 0, w = -a.prio * 30 - schwer + abst(p, z); if (w < bw) { bw = w; best = a; } }
     if (best) this.zuteilen(p, best);
     else if (p.rolle === 'fw' && this.brennt && this.flags.schlauch) p.loescht = true;
-    else if (this.suche && !halt && ['pol', 'bepo', 'sek'].includes(p.rolle)) { const r = this.m.raeume.filter(r => !r.klar).sort((a, b) => abst(p, { x: a.x + a.w / 2, y: a.y + a.h / 2 }) - abst(p, { x: b.x + b.w / 2, y: b.y + b.h / 2 }))[0]; if (r) { p.suchT = this.t; this.gehe(p, r.x + r.w / 2, r.y + r.h / 2); } }
+    else if (this.suche && !halt && POLI.includes(p.rolle)) { const r = this.m.raeume.filter(r => !r.klar).sort((a, b) => abst(p, { x: a.x + a.w / 2, y: a.y + a.h / 2 }) - abst(p, { x: b.x + b.w / 2, y: b.y + b.h / 2 }))[0]; if (r) { p.suchT = this.t; this.gehe(p, r.x + r.w / 2, r.y + r.h / 2); } }
   }
   standardAufgaben() {
     // Türen
@@ -173,7 +186,7 @@ class Szene {
     for (const a of this.leute) if (!a.einheit && abst(a, z) < 7 && this.linie(z, a)) { a.blind = this.t + 6; a.weg = []; }
   }
   aufgabenPatient(a) {
-    const k = a.koerper, ok = () => !a.weg_ && k.hp > 0 && a.zustand !== 'gefesselt' && (this.sicher || !this.taktisch || a.freiRd);
+    const k = a.koerper, ok = () => !a.weg_ && !a.gesperrt && k.hp > 0 && a.zustand !== 'gefesselt' && (this.sicher || !this.taktisch || a.freiRd);
     this.aufgabe({ l: a.name + ' wiederbeleben', kurz: 'Wiederbeleben', rolle: ['pol', 'fw', 'rd', 'na', 'sek'], ziel: a, dauer: 8, prio: 9, einmal: false, wenn: () => ok() && k.stillstand, waehrend: () => { k.cpr = this.t; } });
     this.aufgabe({ l: a.name + ' defibrillieren', kurz: 'Defibrillieren', rolle: ['rd', 'na'], ziel: a, dauer: 4, prio: 10, einmal: false, wenn: () => ok() && k.stillstand, tun: p => { k.cpr = this.t; if (chance(p.rolle === 'na' ? .75 : .5)) { k.stillstand = false; k.rate = .12; k.hp = Math.max(k.hp, 25); this.sag('Wir haben wieder einen Puls.', p.einheit.name); } else this.sag('Kein Erfolg, wir machen weiter.', p.einheit.name); } });
     this.aufgabe({ l: a.name + ' untersuchen', kurz: 'Untersuchen', rolle: ['rd', 'na'], ziel: a, dauer: 3, prio: 8, wenn: () => ok() && !k.stillstand && !k.untersucht, tun: p => { k.untersucht = true; this.sag(`${a.name}: ${k.hp < 35 ? 'kritisch' : k.hp < 65 ? 'ernst, aber ansprechbar' : 'stabil genug für die Untersuchung'}.`, p.einheit.name); if (a.beiUntersucht) a.beiUntersucht(p); } });
@@ -195,17 +208,17 @@ class Szene {
     this.sichtT -= dt; if (this.sichtT <= 0) { const w = S.drin === this.e ? .12 : .3; this.sichtT = w; this.sichtRechnen(); if (this.brennt) this.feuerRechnen(w); }
     if (this.demo) { Demo.schritt(this, dt); if (this.fertig) return; }
     this.kiT -= dt; if (this.kiT <= 0) { this.kiT = .4; for (const p of this.team()) if (p.auto && !p.auftrag && !p.loescht && p.zustand !== 'im Wagen' && !p.stellung && !p.kette && p.slot === undefined && (!p.weg.length || this.t - (p.suchT || -9) > 1.5)) { if (p.rolle === 'psch') this.schuetzeAuto(p); else this.autoWaehlen(p); } this.bedarfPruefen(); }
-    if (this.pruefen) this.pruefen();
+    if (this.pruefen) this.pruefen(dt); if (!this.fertig) this.zielePruefen(dt);
     if (this.runde.laeuft && !this.fertig) Runden.pruefen(this, dt);
   }
   bedarfPruefen() {
     if (this.t < 6) return;
-    if (this.taktisch && !this.sicher && this.e.einheiten.length && !this.hat('pol') && !this.hat('bepo') && !this.hat('sek')) { const art = Spiel.freie('sek').length ? 'sek' : 'fustw'; this.brauche(art, `Alle Kräfte vor Ort sind ausgefallen! Wir brauchen dringend: ${ARTEN[art].n}.`); this.suche = true; this.flags.los = 1; }
+    if (this.taktisch && !this.sicher && this.e.einheiten.length && !POLI.some(r => this.hat(r))) { const art = Spiel.freie('sek').length ? 'sek' : 'fustw'; this.brauche(art, `Alle Kräfte vor Ort sind ausgefallen! Wir brauchen dringend: ${ARTEN[art].n}.`); this.suche = true; this.flags.los = 1; }
     if (!this.team().length) return;
     // Ein Rettungswagen je Patient: fehlende gleich mit anfordern, nicht erst wenn der vorige weg ist
     const wagen = this.e.einheiten.filter(u => u.art === 'rtw' && !u.patient && (u.status === 3 || u.status === 4)).length;
-    const kranke = this.leute.filter(a => a.koerper && a.koerper.hp > 0 && a.koerper.behandelt && !a.bleibt && !a.weg_);
-    if (kranke.length > wagen) this.brauche('rtw', `${kranke[kranke.length - 1].name} muss in die Klinik, wir brauchen noch einen Rettungswagen.`, true);
+    const kranke = this.leute.filter(a => a.koerper && a.koerper.hp > 0 && a.koerper.untersucht && !a.bleibt && !a.weg_);
+    if (kranke.length > wagen && !this.e.anfragen.some(a => a.art === 'rtw')) { this.bedarf.delete('rtw'); this.brauche('rtw', `${kranke[kranke.length - 1].name} muss in die Klinik, wir brauchen noch einen Rettungswagen.`, true); }
     for (const a of this.leute) if (a.koerper && a.koerper.hp > 0 && !a.weg_ && (a.bekannt || a.verletzt) && (this.sicher || !this.taktisch)) {
       if (a.koerper.untersucht && !a.koerper.na && (a.koerper.stillstand || a.koerper.hp < 45) && !this.hat('na')) this.brauche('nef', `${a.name} ist kritisch, bitte einen Notarzt.`);
     }
@@ -215,19 +228,19 @@ class Szene {
     if (a.weg_) return;
     if (a.zustand === 'im Wagen') { a.warte -= dt; if (a.warte <= 0) { a.zustand = 'steht'; const w = a.wagen; Object.assign(a, this.freieZelle(w.zx - 1 + a.versatz, 22.5, a)); if (!this.leute.some(q => q.einheit === a.einheit && q.zustand === 'im Wagen')) Runden.halt(this, `${a.einheit.name} ist da.`); } return; }
     if (a.koerper) this.koerper(a, dt);
-    if (a.verletzt || a.zustand === 'liegt' || a.zustand === 'gefesselt') { a.weg = []; return; }
+    if (a.verletzt || a.zustand === 'liegt' || a.zustand === 'gefesselt' && !a.folgt) { a.weg = []; return; }
     if (a.blind > this.t) return;
     const k = Math.floor(a.y) * this.b + Math.floor(a.x);
     if (a.rolle === 'ziv' && (this.rauch[k] > .7 || this.feuer[k] > .2)) { if (a.koerper) a.koerper.hp -= 1.2 * dt; else this.patient(a, 70, .3); }
     if (a.taeter) this.taeterKI(a, dt);
-    if (a.folgt) { const f = a.folgt; if (f.verletzt) a.folgt = null; else if (abst(a, f) > 1 && (a.folgT || 0) < this.t) { a.folgT = this.t + .4; this.gehe(a, f.x, f.y); } }
+    if (a.folgt) { const f = a.folgt; if (f.verletzt || f.weg_ || !this.leute.includes(f)) { a.folgt = null; f.fuehrt = null; } else if (abst(a, f) > 1.3 && (a.folgT || 0) < this.t) { a.folgT = this.t + .4; this.gehe(a, f.x, f.y); } }
     if (a.einheit && !a.auto && a.plan.length && this.runde.laeuft) Runden.schritt(this, a, dt);
     if (a.auftrag) this.arbeiten(a, dt);
     if (a.loescht) this.loeschen(a, dt);
     // In Runden steht jeder allein und mittig auf seinem Feld: wer das nicht tut, rückt ein Feld weiter
     if (a.einheit && !a.auto && !a.weg.length && Runden.an(this.e) && (!this.mitte(a) || this.besetzt(a))) a.weg = [this.freieZelle(a.x, a.y, a)];
     if (a.weg.length && !(this.runde.aus && a.einheit && !a.auto && this.mitte(a) && !this.besetzt(a))) {
-      let v = (a.rolle === 'ziv' ? a.v : TEMPO_ROLLE[a.rolle]) * (a.traegt ? .6 : 1) * dt;
+      let v = (a.rolle === 'ziv' ? a.v : TEMPO_ROLLE[a.rolle]) * Runden.last(a) * dt;
       if (a.einheit && this.demo) { const q = a.weg[0], w = v / dt; if (this.demo.dicht[Math.floor(q.y) * this.b + Math.floor(q.x)]) v = dt / (1 / w + Runden.GEDRAENGE); }
       while (v > 0 && a.weg.length) {
         const z = a.weg[0], d = Math.hypot(z.x - a.x, z.y - a.y), t = this.zelle(z.x, z.y) === 'D' && this.tuerBei(z.x, z.y);
@@ -256,7 +269,7 @@ class Szene {
       const k = y * b + x, z = this.m.z[y][x];
       if (F[k] > 0) {
         n++; F[k] = Math.min(1, F[k] + (z === '_' || z === 'h' ? .05 : .02) * dt); R[k] = Math.min(1.6, R[k] + F[k] * 2.4 * dt);
-        if (F[k] > .45 && chance((this.drinnen(x, y) ? .055 : .012) * dt * F[k] * 2)) { const [dx, dy] = wahl([[1, 0], [-1, 0], [0, 1], [0, -1]]), m = k + dy * b + dx, w = this.m.z[y + dy][x + dx]; if ((w === '_' || w === 'h' || w === ',' && F[k] > .8) && !F[m]) F[m] = .12; }
+        if (F[k] > .45 && chance((this.drinnen(x, y) ? .055 : this.m.trocken ? .03 : .012) * dt * F[k] * 2)) { const [dx, dy] = wahl([[1, 0], [-1, 0], [0, 1], [0, -1]]), m = k + dy * b + dx, w = this.m.z[y + dy][x + dx]; if ((w === '_' || w === 'h' || w === ',' && F[k] > .8 || w === '.' && this.m.trocken) && !F[m]) F[m] = .12; }
       }
       const dicht = z === '#' || z === 'X' || (z === 'D' && this.tuerBei(x, y).zu); if (dicht) { neu[k] = 0; continue; }
       let s = R[k], c = 1; for (const q of [k - 1, k + 1, k - b, k + b]) { const w = this.m.z[(q / b) | 0][q % b]; if (w === '#' || w === 'X' || w === 'o' || (w === 'D' && this.tuerBei(q % b, (q / b) | 0).zu)) continue; s += R[q]; c++; }
@@ -281,23 +294,23 @@ class Szene {
     Object.assign(a, { taeter: true, waffe: null, aufgegeben: false, gesichert: false, rk: 0, stress: 50, v: 2.3, ...o }); this.taktisch = this.taktisch || !!a.waffe; if (a.waffe) this.sicher = false; this.gegner = a;
     const lebt = () => !a.weg_ && a.zustand !== 'gefesselt' && a.zustand !== 'liegt', stark = p => p.rolle === 'sek';
     this.aufgabe({ l: a.name + ' ansprechen', kurz: 'Ansprechen, zum Aufgeben bewegen', rolle: ['pol', 'sek'], ziel: a, r: 7, dauer: 2.5, prio: a.waffe ? 7 : 6, einmal: false, wenn: () => lebt() && !a.aufgegeben && (a.versuche || 0) < 3 && !(a.blind > this.t), tun: p => {
-      a.versuche = (a.versuche || 0) + 1; const n = this.team().filter(q => ['pol', 'bepo', 'sek'].includes(q.rolle) && abst(q, a) < 12 && this.linie(q, a)).length;
+      a.versuche = (a.versuche || 0) + 1; const n = this.team().filter(q => POLI.includes(q.rolle) && abst(q, a) < 12 && this.linie(q, a)).length;
       if (chance(this.wReden(a, n))) { a.aufgegeben = true; a.weg = []; Runden.halt(this, `${a.name} gibt auf.`); this.sag(`${a.name} gibt auf und hebt die Hände.`, p.einheit.name); this.note(.08, 'Täter durch Ansprache zum Aufgeben gebracht'); } else { a.stress = Math.min(100, a.stress + 9); this.sag(wahl(['Er reagiert nicht.', 'Er schreit uns an, wir sollen verschwinden.', 'Er zögert, gibt aber nicht auf.']), p.einheit.name); }
     } });
     this.aufgabe({ l: a.name + ' überwältigen', kurz: 'Überwältigen', rolle: ['pol', 'sek'], ziel: a, r: 1.5, dauer: 1, prio: 4, einmal: false, mehrere: true, wenn: () => lebt() && !a.aufgegeben, tun: p => {
       const n = this.team().filter(q => abst(q, a) < 3).length;
-      if (chance(this.wGriff(a, p, n))) { a.aufgegeben = true; a.weg = []; Runden.halt(this, `${a.name} ist überwältigt.`); this.sag(`${a.name} ist überwältigt.`, p.einheit.name); } else if (a.waffe && chance(stark(p) ? .12 : .45)) this.verletzen(p, a); else this.sag('Er reißt sich los!', p.einheit.name);
+      if (chance(this.wGriff(a, p, n))) { a.aufgegeben = true; a.weg = []; Runden.halt(this, `${a.name} ist überwältigt.`); this.sag(`${a.name} ist überwältigt.`, p.einheit.name); } else if (a.waffe && chance((stark(p) ? .12 : .45) * P.gefahr)) this.verletzen(p, a); else this.sag('Er reißt sich los!', p.einheit.name);
     } });
     this.aufgabe({ l: a.name + ' festnehmen', kurz: 'Festnehmen', rolle: ['pol', 'sek'], ziel: a, dauer: 2, prio: 9, einmal: false, wenn: () => lebt() && a.aufgegeben, tun: p => this.gefasst(a, p) });
     return a;
   }
   // Aussichten, auch für die Anzeige beim Planen
-  wReden(a, n) { if (a.lager) n = Math.min(n, 2); return klemme(.22 + n * .13 + (Spiel.kann('deesk') ? .2 : 0) - a.stress / 400 - (a.geisel ? .12 : 0) - (a.waffe === 'pistole' ? .1 : 0) + (a.mild || 0), .03, 1); }
-  wGriff(a, p, n) { return a.blind > this.t ? 1 : klemme((p.rolle === 'sek' ? .82 : p.rolle === 'bepo' ? .6 : .4) + (n - 1) * .18 - (a.waffe ? .1 : 0), .03, 1); }
+  wReden(a, n) { if (a.lager) n = Math.min(n, 2); return klemme(.22 + P.glueck + n * .13 + (Spiel.kann('deesk') ? .2 : 0) - a.stress / 400 - (a.geisel ? .12 : 0) - (a.waffe === 'pistole' ? .1 : 0) + (a.mild || 0), .03, 1); }
+  wGriff(a, p, n) { return a.blind > this.t ? 1 : klemme((p.rolle === 'sek' ? .82 : p.rolle === 'bepo' ? .6 : p.rolle === 'hf' ? .62 : .4) + P.glueck + (n - 1) * .18 - (a.waffe ? .1 : 0), .03, 1); }
   gefasst(a, p) { a.zustand = 'gefesselt'; a.gesichert = true; a.geisel = null; this.sag(`${a.name} ist festgenommen.`, p.einheit.name); if (a.beiGefasst) a.beiGefasst(p); this.lagePruefen(); }
   lagePruefen() { if (this.taktisch && !this.sicher && !this.leute.some(q => q.taeter && q.waffe && !q.gesichert)) { this.sicher = true; this.sag('Lage ist sicher, Rettungsdienst kann rein.'); } }
   verletzen(p, a) {
-    Runden.halt(this, `${p.name} ist verletzt!`); p.plan = []; p.kette = false; p.verletzt = true; p.auftrag = null; p.weg = []; p.einheit.verletzte = (p.einheit.verletzte || 0) + 1; this.note(-.2, `${p.name} wurde verletzt`); this.sag(`Kollege verletzt! ${p.name} braucht Hilfe!`, p.einheit.name);
+    Runden.halt(this, `${p.name} ist verletzt!`); p.plan = []; p.kette = false; if (p.fuehrt) { p.fuehrt.folgt = null; p.fuehrt = null; } p.verletzt = true; p.auftrag = null; p.weg = []; p.einheit.verletzte = (p.einheit.verletzte || 0) + 1; this.note(-.2, `${p.name} wurde verletzt`); this.sag(`Kollege verletzt! ${p.name} braucht Hilfe!`, p.einheit.name);
     p.koerper = { hp: 60, rate: .06, kollege: true }; p.bekannt = true; p.freiRd = false; this.aufgabenPatient(p); this.brauche('rtw', 'Wir brauchen einen Rettungswagen für unseren Kollegen.');
   }
   taeterKI(a, dt) {
@@ -306,10 +319,10 @@ class Szene {
     if (a.flieht && !a.flucht && (g.some(q => abst(q, a) < 9) || a.alarm)) { a.flucht = true; Runden.halt(this, `${a.name} flieht!`); this.sag(`${a.name} versucht zu fliehen!`); const z = a.flieht; const t = this.m.tueren.filter(t => t.ab && t.fluchtweg); t.forEach(t => { t.ab = false; }); a.v = 2.4; this.gehe(a, z.x, z.y); a.beiZiel = () => { if (!a.aufgegeben) { a.weg_ = true; a.zustand = 'weg'; if (a.beiFlucht) a.beiFlucht(); } }; }
     if (!g.length || !a.waffe) return; a.rk += dt; const n = g.sort((p, q) => abst(p, a) - abst(q, a))[0]; if (!a.flucht) a.blick = Math.atan2(n.y - a.y, n.x - a.x);
     if (a.rk < 1.1) return;
-    if (a.waffe === 'messer') { const d = abst(n, a); if (d < 1.4) { a.rk = 0; if (chance(n.rolle === 'sek' ? .08 : .3)) this.verletzen(n, a); } else if (d < 3.2 && a.stress > 62 && !a.weg.length) this.gehe(a, n.x, n.y); }
+    if (a.waffe === 'messer') { const d = abst(n, a); if (d < 1.4) { a.rk = 0; if (chance((n.rolle === 'sek' ? .08 : .3) * P.gefahr)) this.verletzen(n, a); } else if (d < 3.2 && a.stress > 62 && !a.weg.length) this.gehe(a, n.x, n.y); }
     if (a.waffe === 'pistole' && (a.stress > 78 || abst(n, a) < 4)) {
       a.rk = -.8; this.zeichen.push({ art: 'schuss', x: a.x, y: a.y, zx: n.x, zy: n.y, t: this.t }); a.schiesst = true;
-      if (chance(n.rolle === 'sek' ? .1 : .32)) this.verletzen(n, a); else if (g.length && chance(.5)) { const s = g.find(q => q.rolle === 'sek') || n; this.treffer(a, s, 'Notwehr'); }
+      if (chance((n.rolle === 'sek' ? .1 : .32) * P.gefahr)) this.verletzen(n, a); else if (g.length && chance(.5)) { const s = g.find(q => q.rolle === 'sek') || n; this.treffer(a, s, 'Notwehr'); }
     }
   }
   treffer(a, p, art) {

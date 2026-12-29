@@ -6,15 +6,37 @@ Arbeitstitel: **Einsatzlage Essen**. Alle Zahlen sind Startwerte zum Ausbalancie
 
 | Bereich | Drin | Fehlt noch |
 |---|---|---|
-| Stadt | Ganz Essen mit echten Straßen, Fahrzeiten, Wachen, Kliniken | Tag und Nacht, Verkehr, Wetter |
-| Einsätze | 7 Arten mit zusammen 28 Verläufen, davon 1 große Lage mit 4 | Alle weiteren Arten aus Abschnitt 5, Ketten über Schichten |
+| Stadt | Ganz Essen mit echten Straßen, Fahrzeiten, Wachen, Kliniken, dazu Schnee, Sturm und Hitze mit Wirkung auf Tempo und Anrufe | Tag und Nacht, Verkehr |
+| Einsätze | 27 Arten mit 109 Verläufen, davon 31 große Lagen und Wetterlagen | Ketten über mehrere Schichten |
 | Notrufe | 5 Fragen zur Wahl, 3 davon möglich, teils falsche Antworten | Bausteine für mehr Abwechslung, Anleitung am Telefon |
-| Vor Ort | Rundenweise planen, Nebel, Türen, Feuer, Rauch, Patienten, SEK mit Präzisionsschütze | Mehr Grundrisse, Geräusche als Kreise |
+| Vor Ort | Rundenweise planen oder Echtzeit mit halbem Tempo, 17 Handlungen mit jedem Menschen, Nebel, Türen, Feuer, Rauch, Patienten, SEK mit Präzisionsschütze | Noch mehr Grundrisse, Geräusche als Kreise |
 | Haken | Für Einsatz, Einheit und Einsatzart, dazu Rückfragen | Erfahrung der Besatzungen |
-| Schicht | 48 Stunden, Auswertung, Geld, Ruf, 6 Fahrzeugarten, 9 Fähigkeiten | Planung, volle Fähigkeitenbäume, Speichern mitten in der Schicht |
-| Große Lagen | Demo auf dem Kennedyplatz, ab Schicht 2 einmal je Schicht | Bombe, Staatsbesuch, Jahrmarkt, Terror, Waldbrand |
+| Kampagne | 9 Kapitel, Start mit 2 Streifen und 1 Rettungswagen, neue Einsätze kommen mit neuen Fahrzeugen | Mehr Personen und Nebenhandlungen |
+| Schicht | 48 Stunden, Auswertung, Geld, Ruf, 8 Fahrzeugarten, 9 Fähigkeiten | Volle Fähigkeitenbäume, Speichern mitten in der Schicht |
+| Einstellungen | Regler für Häufigkeiten, Schwierigkeit und Tempo, Gewicht je Einsatzart, drei Vorlagen | |
+| Handy | Eigene Ansicht mit Reitern unten, ein Finger verschiebt, zwei zoomen | Der Mac bleibt das Hauptziel |
 
-Der Prototyp hat 12 Einsätze in der ersten Schicht, danach 10, 14 oder 18. Das ist weniger als in Abschnitt 5 geplant, bis es mehr Einsatzarten gibt.
+### Alle Einsatzarten
+
+In Klammern steht die Zahl der Verläufe.
+
+* **Verkehr:** Verkehrsunfall (6), Unfall auf der Hauptstraße (7), Verkehrskontrolle (6)
+* **Polizei:** Ruhestörung (4), Einbruchmeldung (4), Ladendiebstahl (3), Streit und Schlägerei (5), Vermisste Person (4), Hilflose Person (3), Verdächtige Person (4), Überfallalarm (4)
+* **Rettung:** Medizinischer Notfall (4), Hilflose Person hinter Tür (4), Notfall unterwegs (6)
+* **Feuerwehr:** Mülltonnenbrand (3), Rauchmelder (4), Technische Hilfe (5), Wohnungsbrand (2)
+* **Großlage:** Demonstration (4), Fußballspiel (4), Verdächtiger Gegenstand (3), Staatsbesuch (3), Jahrmarkt (3), Bewaffneter Angriff (3), Waldbrand (3)
+* **Wetter:** Schneechaos (5), Unwetter (3)
+
+### Handlungen mit Menschen und Dingen
+
+* **Mit jedem Menschen:** ansprechen, beruhigen, befragen, Ausweis prüfen, durchsuchen, Alkoholtest, fesseln, Fesseln lösen, mitnehmen, warten lassen, in den Wagen setzen, wegschicken, nach Verletzungen sehen, Erste Hilfe, abschnüffeln, Stehenbleiben rufen, Pfefferspray.
+* **Auch mit Leuten aus einer Menge:** Ein Klick holt jemanden aus der Menge heraus.
+* **Autos, Türen, Fenster:** hineinschauen, Kennzeichen abfragen, Kofferraum öffnen, klopfen, lauschen.
+* **Folgen:** Jeder Mensch hat eine Stimmung. Wer grundlos fesselt oder durchsucht, zahlt mit Qualität. Manche Passanten haben etwas zu verbergen.
+
+### Kampagne
+
+Die Leiterin Marlene Voss gibt in jedem Kapitel ein Ziel vor. Ein Einsatz kann nur kommen, wenn der eigene Fuhrpark dafür reicht. Fehlt trotzdem etwas, hilft die Nachbarstadt gegen Geld. Eine Großlage ist Zufall und kein fester Teil der Schicht.
 
 ## 1. Die Idee
 
@@ -355,6 +377,7 @@ Angekündigt oder überraschend, in Phasen. Zwischen den Phasen bist du in der S
   * **Fehlt noch:** Wasserwerfer, ein Demozug durch mehrere Straßen, Auswirkungen auf den Verkehr in der Stadt.
 * **Jahrmarkt:** Viele kleine Einsätze auf engem Raum, volle Rettungswege, verlorene Kinder, möglicher Unfall am Fahrgeschäft.
 * **Terrorlage:** Widersprüchliche Anrufe, mehrere gemeldete Orte, nicht alle stimmen. Nie alles auf einmal schicken.
+* **Fußballspiel:** Einlass, zwei Fanlager, Pyrotechnik, medizinische Notfälle im Block.
 * **Waldbrand:** Der Wind treibt die Front durch den Stadtwald. Schneisen, Pendelverkehr mit Wasser vom See, Räumung.
 * **Unwetter und Stromausfall:** Viele kleine Einsätze gleichzeitig, Prioritäten setzen.
 
@@ -380,14 +403,14 @@ Angekündigt oder überraschend, in Phasen. Zwischen den Phasen bist du in der S
 | Etappe | Inhalt | Fertig, wenn |
 |---|---|---|
 | **1. Prototyp** (fertig) | Karte, 6 Einsatzarten, zwei Uhren, Haken, SEK, Feuer, Schicht, Auswertung | Eine ganze Schicht ist spielbar |
-| **2. Feinschliff** | Rückmeldungen aus dem Spielen, Balance, Bedienung | Man will noch eine Schicht spielen |
-| **3. Mehr Alltag** | Weitere Einsatzarten und Grundrisse, Notrufe aus Bausteinen | Zehn Schichten ohne Wiederholungsgefühl |
+| **2. Feinschliff** (läuft) | Rückmeldungen aus dem Spielen, Balance, Bedienung | Man will noch eine Schicht spielen |
+| **3. Mehr Alltag** (fertig) | 27 Einsatzarten, Kampagne, Einstellungen | Zehn Schichten ohne Wiederholungsgefühl |
 | **4. Ausbau** | Volle Fähigkeitenbäume, weitere Fahrzeuge, Personal, Planung | Entscheidungen zwischen den Schichten sind spürbar |
-| **5. Große Lagen** | Demo (fertig), Bombe, Räumung, Jahrmarkt, Staatsbesuch, Terror | Eine Lage prägt die ganze Schicht |
-| **6. Waldbrand und zweite Karte** | Wind, Löschhubschrauber, neues Gebiet | Die zweite Karte spielt sich spürbar anders |
+| **5. Große Lagen** (erste Fassung fertig) | Demo, Fußball, Bombe, Staatsbesuch, Jahrmarkt, Terror, Waldbrand | Eine Lage prägt die ganze Schicht |
+| **6. Zweite Karte** | Neues Gebiet, Löschhubschrauber | Die zweite Karte spielt sich spürbar anders |
 | **7. Mac-App** | Einführung, Verpacken | Doppelklick und los |
 
-**Größte Risiken:** Wiederholung bei nur 7 Einsatzarten und Wendungen, die nerven statt überraschen. Beides zeigt sich nur beim Spielen.
+**Größte Risiken:** Balance der vielen neuen Verläufe und Wendungen, die nerven statt überraschen. Beides zeigt sich nur beim Spielen.
 
 ## 16. Getroffene Annahmen
 
